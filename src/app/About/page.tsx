@@ -196,8 +196,8 @@ export default function About() {
           <div className="sticky-col">
             <img
               className="bio-portrait"
-              src="/myself.png"
-              alt={t("name")}
+              src="/portrait.png"
+              alt={t("portraitAlt")}
               width={640}
               height={800}
             />

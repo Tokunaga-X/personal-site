@@ -79,7 +79,7 @@ export default function Header() {
   return (
     <header className={scrolled ? "site-header is-scrolled" : "site-header"}>
       <BrandLogo label={t("name")} />
-      <nav aria-label={t("name")}>
+      <nav aria-label={t("navAria")}>
         <ul className="nav-list">
           {LINKS.map(([id, key]) => (
             <li key={id}>

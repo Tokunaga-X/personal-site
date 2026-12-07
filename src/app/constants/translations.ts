@@ -10,6 +10,8 @@ export const translations = {
     themeToDark: "Switch to dark mode",
     themeToLight: "Switch to light mode",
     name: "Yuchao Xu",
+    portraitAlt: "Profile photo",
+    navAria: "Main navigation",
     pageTitle: "Xu Portfolio",
     pageDescription:
       "Hi, I'm Yuchao Xu, a full-stack developer currently working in Hangzhou 📍",
@@ -97,6 +99,8 @@ export const translations = {
     themeToDark: "换成深色",
     themeToLight: "换成浅色",
     name: "徐宇超",
+    portraitAlt: "个人照片",
+    navAria: "主导航",
     pageTitle: "Xu Portfolio",
     pageDescription: "你好，我是徐宇超，全栈开发者，目前在杭州工作 📍",
 

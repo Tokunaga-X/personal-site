@@ -13,7 +13,9 @@ import {
 import { DarkModeContext } from "../../store/DarkModeContext";
 import { LanguageContext } from "../../store/LanguageContext";
 import { RACK_HITS, SEATS, VIEW } from "./layout";
-import RoomScene from "./RoomScene";
+import Cast from "./Cast";
+import Office from "./Office";
+import { useRoutine } from "./useRoutine";
 import "./room.css";
 
 const LIGHT_SET = "/studio/room-light-1280.webp 1280w, /studio/room-light.webp 2560w";
@@ -26,8 +28,6 @@ const STATE_KEY: Record<AgentState, TranslationKey> = {
   chatting: "agentStateChatting",
 };
 
-const POLL_MS = 20_000;
-
 type OpenId = AgentId | (typeof SERVERS)[number]["id"] | "";
 
 function resolveAgentId(raw: string): AgentId | null {
@@ -37,18 +37,6 @@ function resolveAgentId(raw: string): AgentId | null {
   }
   if ((AGENT_IDS as readonly string[]).includes(key)) return key as AgentId;
   return null;
-}
-
-function readStatus(data: unknown): Record<AgentId, AgentState> {
-  const next = idleStatus();
-  if (!data || typeof data !== "object") return next;
-  const source = data as Record<string, unknown>;
-  Object.keys(source).forEach((rawKey) => {
-    const id = resolveAgentId(rawKey);
-    const value = source[rawKey];
-    if (id && isAgentState(value)) next[id] = value;
-  });
-  return next;
 }
 
 function scheduleText(bot: StudioBot, language: SupportedLanguage): string {
@@ -84,29 +72,20 @@ function withOverride(base: Record<AgentId, AgentState>, override: Partial<Recor
   return next;
 }
 
-/** Bitmap room with SVG mascots. The canvas studio and the iso/ SVG room stay in the repo. */
 export default function RoomStudio() {
   const { language, t } = useContext(LanguageContext);
   const { darkMode } = useContext(DarkModeContext);
-  const overrideRef = useRef(castOverride());
-  const [status, setStatus] = useState<Record<AgentId, AgentState>>(() => withOverride(idleStatus(), castOverride()));
+  const [override] = useState(castOverride);
   const [openId, setOpenId] = useState<OpenId>("");
-  const [introId, setIntroId] = useState<OpenId>("");
-  const [listen, setListen] = useState("");
-  const [live, setLive] = useState("");
-  const [paused, setPaused] = useState(false);
-  const [gaze, setGaze] = useState<{ x: number; y: number } | null>(null);
-
+  const [greeting, setGreeting] = useState<OpenId>("");
   const cardRef = useRef<HTMLDivElement>(null);
-  const introTimer = useRef(0);
+
   const botRefs = useRef(new Map<string, HTMLButtonElement>());
   const serverRefs = useRef(new Map<string, HTMLButtonElement>());
   const touchIds = useRef(new Set<string>());
-  const liveRef = useRef("");
   const stageRef = useRef<HTMLDivElement>(null);
-  const gazeRef = useRef<{ x: number; y: number } | null>(null);
-  const gazePending = useRef(false);
-  const reduceMotion = useRef(false);
+  const { positions, paused } = useRoutine(stageRef, !!override);
+  const status = withOverride(idleStatus(), override);
 
   const openBot = BOTS.find((bot) => bot.id === openId);
   const openServer = SERVERS.find((server) => server.id === openId);
@@ -118,90 +97,7 @@ export default function RoomStudio() {
 
   useLayoutEffect(() => {
     document.documentElement.classList.toggle("dark", darkMode);
-    const link = document.createElement("link");
-    link.rel = "preload";
-    link.as = "image";
-    link.setAttribute("imagesrcset", darkMode ? DARK_SET : LIGHT_SET);
-    link.setAttribute("imagesizes", SIZES);
-    document.head.appendChild(link);
-    return () => link.remove();
   }, [darkMode]);
-
-  useEffect(() => {
-    let timer = 0;
-    let cancelled = false;
-
-    const pull = () => {
-      fetch("/api/agents", { cache: "no-store" })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data) => {
-          if (cancelled) return;
-          const next = data ? readStatus(data) : idleStatus();
-          setStatus(withOverride(next, overrideRef.current));
-        })
-        .catch(() => {
-          if (!cancelled) setStatus(withOverride(idleStatus(), overrideRef.current));
-        });
-    };
-
-    const arm = () => {
-      window.clearInterval(timer);
-      if (document.hidden) return;
-      pull();
-      timer = window.setInterval(() => {
-        if (!document.hidden) pull();
-      }, POLL_MS);
-    };
-
-    const onVis = () => {
-      setPaused(document.hidden);
-      if (document.hidden) window.clearInterval(timer);
-      else arm();
-    };
-
-    arm();
-    document.addEventListener("visibilitychange", onVis);
-    return () => {
-      cancelled = true;
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", onVis);
-    };
-  }, []);
-
-  useEffect(() => {
-    const text = BOTS.map((bot) => `${bot.name[language]} ${t(STATE_KEY[status[bot.id]])}`).join(", ");
-    if (liveRef.current && liveRef.current !== text) setLive(text);
-    liveRef.current = text;
-  }, [status, language, t]);
-
-  useEffect(() => {
-    reduceMotion.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  }, []);
-
-  /** Mouse in the room: everyone's eyes follow it. A hovered bot gets the room's attention instead. */
-  const trackGaze = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== "mouse" || reduceMotion.current) return;
-    const node = stageRef.current;
-    if (!node) return;
-    const rect = node.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
-    const x = ((event.clientX - rect.left) / rect.width) * VIEW.w;
-    const y = ((event.clientY - rect.top) / rect.height) * VIEW.h;
-    const last = gazeRef.current;
-    if (last && Math.hypot(x - last.x, y - last.y) < 6) return;
-    gazeRef.current = { x, y };
-    if (gazePending.current) return;
-    gazePending.current = true;
-    window.requestAnimationFrame(() => {
-      gazePending.current = false;
-      setGaze(gazeRef.current);
-    });
-  };
-
-  const clearGaze = () => {
-    gazeRef.current = null;
-    setGaze(null);
-  };
 
   useEffect(() => {
     if (!openId) return;
@@ -209,7 +105,6 @@ export default function RoomStudio() {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       const id = openId;
-      setIntroId("");
       setOpenId("");
       window.requestAnimationFrame(() => {
         botRefs.current.get(id)?.focus();
@@ -221,7 +116,6 @@ export default function RoomStudio() {
       if (!(target instanceof Node)) return;
       if (cardRef.current?.contains(target)) return;
       if (target instanceof Element && target.closest(".agent-tag, .server-tag")) return;
-      setIntroId("");
       setOpenId("");
     };
     document.addEventListener("keydown", onKey);
@@ -233,24 +127,12 @@ export default function RoomStudio() {
   }, [openId]);
 
   const toggle = (id: OpenId) => {
-    window.clearTimeout(introTimer.current);
-    if (openId === id) {
-      setIntroId("");
-      setOpenId("");
-      return;
+    if (id !== openId && BOTS.some(bot => bot.id === id) &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setGreeting(id);
     }
-    const isBot = BOTS.some((bot) => bot.id === id);
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!isBot || reduce) {
-      setIntroId(isBot ? id : "");
-      setOpenId(id);
-      return;
-    }
-    setIntroId(id);
-    introTimer.current = window.setTimeout(() => setOpenId(id), 460);
+    setOpenId(id === openId ? "" : id);
   };
-
-  useEffect(() => () => window.clearTimeout(introTimer.current), []);
 
   const markPointer = (id: string) => (event: ReactPointerEvent<HTMLButtonElement>) => {
     if (event.pointerType === "touch") touchIds.current.add(id);
@@ -262,49 +144,28 @@ export default function RoomStudio() {
 
   return (
     <div className={`studio room-studio${darkMode ? " is-dark" : ""}${paused ? " is-paused" : ""}`}>
-      <p className="studio-live" aria-live="polite">
-        {live}
-      </p>
       <div
         className={`room-stage${darkMode ? " is-dark" : ""}`}
         ref={stageRef}
-        onPointerMove={trackGaze}
-        onPointerLeave={clearGaze}
       >
-        <picture className="room-photo room-photo-light">
+        <picture className="room-photo">
           <img
-            src="/studio/room-light.webp"
-            srcSet={LIGHT_SET}
+            src={darkMode ? "/studio/room-dark.webp" : "/studio/room-light.webp"}
+            srcSet={darkMode ? DARK_SET : LIGHT_SET}
             sizes={SIZES}
             alt=""
             width={VIEW.w}
             height={VIEW.h}
             decoding="async"
+            loading="lazy"
           />
         </picture>
-        <picture className="room-photo room-photo-dark">
-          <img
-            src="/studio/room-dark.webp"
-            srcSet={DARK_SET}
-            sizes={SIZES}
-            alt=""
-            width={VIEW.w}
-            height={VIEW.h}
-            decoding="async"
-          />
-        </picture>
-        <RoomScene
-          status={status}
-          listen={listen}
-          intro={introId}
-          busy={AGENT_IDS.some((id) => status[id] === "working")}
-          gaze={gaze}
-          focus={reduceMotion.current ? "" : listen}
-        />
+        <Office positions={positions} selected={openServer?.id || greeting} />
         <div className="studio-tags">
           {BOTS.map((bot) => {
             const seat = SEATS[bot.id];
-            const state = status[bot.id];
+            const pose = positions[bot.id];
+            const state = override ? status[bot.id] : pose.state;
             const name = bot.name[language];
             const schedule = scheduleText(bot, language);
             const cx = seat.x + seat.w / 2;
@@ -315,6 +176,8 @@ export default function RoomStudio() {
                 type="button"
                 className={tagClass("agent-tag", bot.id)}
                 style={{
+                  translate: `${pose.dx / VIEW.w * 100}cqw ${pct(pose.dy, seat.h)}`,
+                  transitionDuration: `${pose.duration}ms`,
                   left: pct(cx, VIEW.w),
                   top: pct(bottom, VIEW.h),
                   width: pct(seat.w, VIEW.w),
@@ -322,7 +185,14 @@ export default function RoomStudio() {
                 }}
                 data-side={cx > VIEW.w * 0.62 ? "east" : "west"}
                 data-state={state}
-                data-active={openId === bot.id || introId === bot.id ? "true" : undefined}
+                data-bot={bot.id}
+                data-action={pose.action}
+                data-greeting={greeting === bot.id || undefined}
+                onAnimationEnd={event => {
+                  if (event.animationName === "crew-wave") setGreeting("");
+                }}
+                data-away={pose.away || undefined}
+                data-active={openId === bot.id ? "true" : undefined}
                 ref={(node) => {
                   if (node) botRefs.current.set(bot.id, node);
                   else botRefs.current.delete(bot.id);
@@ -332,12 +202,9 @@ export default function RoomStudio() {
                 aria-expanded={openId === bot.id}
                 aria-controls={openId === bot.id ? "studio-intro" : undefined}
                 onPointerDown={markPointer(bot.id)}
-                onPointerEnter={() => setListen(bot.id)}
-                onPointerLeave={() => setListen((current) => (current === bot.id ? "" : current))}
-                onFocus={() => setListen(bot.id)}
-                onBlur={() => setListen((current) => (current === bot.id ? "" : current))}
                 onClick={() => toggle(bot.id)}
               >
+                <Cast id={bot.id} state={state} pose={pose} dark={darkMode} wave={greeting === bot.id} />
                 <span className="agent-hud">
                   <span className="agent-hud-head">
                     <span className="agent-hud-dot" aria-hidden="true" />

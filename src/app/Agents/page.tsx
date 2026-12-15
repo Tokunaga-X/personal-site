@@ -13,7 +13,6 @@ export default function Agents() {
         </h2>
         <p className="section-lead">{t("agentsLead")}</p>
       </div>
-      {/* Canvas studio (./Studio.tsx) and the code-drawn iso room (./iso) stay for rollback. */}
       <RoomStudio />
     </section>
   );

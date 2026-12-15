@@ -1,324 +1,128 @@
 import type { AgentId, AgentState } from "../../data/agents";
-import { BUBBLES, CAST, DESKS, EYES, LEDS, SCREENS, SEATS } from "./layout";
+import { DESKS, SEATS } from "./layout";
+import type { Pose } from "./useRoutine";
 
-const ORDER = ["site", "general", "x", "trading"] as const;
-
-const VARIANT: Record<AgentId, "a" | "b"> = {
-  site: "a",
-  general: "b",
-  x: "a",
-  trading: "b",
+const suits = {
+  site: { day: ["#f5e6c9", "#c9a272", "#745845"], night: ["#c5b497", "#806647", "#393143"] },
+  general: { day: ["#e1ecf1", "#86abc5", "#405a78"], night: ["#a7bed4", "#526e90", "#252d49"] },
+  x: { day: ["#b8bacf", "#696b87", "#303449"], night: ["#878ba9", "#484962", "#1c2036"] },
+  trading: { day: ["#e4f0df", "#8bb8a9", "#426960"], night: ["#a7c8bc", "#527f79", "#223744"] },
 };
 
-const LAG: Record<AgentId, string> = {
-  site: "0s",
-  general: "-1.7s",
-  x: "-3.1s",
-  trading: "-0.8s",
-};
-
-const FACE: Record<AgentId, "right" | "left"> = {
-  site: "right",
-  general: "right",
-  x: "right",
-  trading: "right",
-};
-
-function src(id: string, part: "body" | "top" | "shadow", theme?: "light" | "dark") {
-  if (part === "shadow") return `/studio/cast/${id}-shadow.webp`;
-  return `/studio/cast/${id}-${part}-${theme}.webp`;
-}
-
-type Point = { x: number; y: number } | null;
-
-type SeatBox = { x: number; y: number; w: number; h: number };
-
-type Props = {
-  status: Record<AgentId, AgentState>;
-  listen: string;
-  intro: string;
-  busy: boolean;
-  /** Pointer in room pixels while the mouse is over the stage; null when it leaves. */
-  gaze: Point;
-  /** Bot the pointer (or keyboard focus) is on. Everyone else glances that way. */
-  focus: string;
-};
-
-/** Head-level point of a seat — where other bots look when this one has attention. */
-function seatPoint(id: string): Point {
-  const seat = (SEATS as Record<string, SeatBox | undefined>)[id];
-  if (!seat) return null;
-  return { x: seat.x + seat.w / 2, y: seat.y + seat.h * 0.3 };
-}
-
-/** Eye offset toward a target, ramped so very near targets barely move. */
-function gazeOffset(target: Point, eye: { x: number; y: number }) {
-  if (!target) return { x: 0, y: 0 };
-  const dx = target.x - eye.x;
-  const dy = target.y - eye.y;
-  const dist = Math.hypot(dx, dy);
-  if (dist < 12) return { x: 0, y: 0 };
-  const reach = Math.min((dist - 12) / 70, 1);
-  const k = 2.4 * reach;
-  return { x: (dx / dist) * k, y: (dy / dist) * k * 0.6 };
-}
-
-/** Tiny body lean toward whoever has the room's attention, in degrees. */
-function leanToward(id: AgentId, focus: string) {
-  if (!focus || focus === id) return 0;
-  const own = SEATS[id];
-  const other = seatPoint(focus);
-  if (!other) return 0;
-  return Math.max(-1, Math.min(1, (other.x - (own.x + own.w / 2)) / 260)) * 2.2;
-}
-
-function ScreenCode({ id, on }: { id: string; on: boolean }) {
-  const screen = SCREENS.find((item) => item.id === id);
-  if (!screen) return null;
-  const spans = [0.88, 0.62, 0.94, 0.52, 0.78, 0.66, 0.88, 0.62, 0.94, 0.52];
-  const step = 3.6;
-  const skewDeg = (Math.atan2(screen.skew, screen.w) * 180) / Math.PI;
-  const points = [
-    [screen.x, screen.y],
-    [screen.x + screen.w, screen.y + screen.skew],
-    [screen.x + screen.w, screen.y + screen.skew + screen.h],
-    [screen.x, screen.y + screen.h],
-  ]
-    .map((pair) => pair.join(","))
-    .join(" ");
-  return (
-    <g className={on ? "screen is-on" : "screen"} data-screen={id}>
-      <clipPath id={`code-${id}`}>
-        <polygon points={points} />
-      </clipPath>
-      <g clipPath={`url(#code-${id})`}>
-        <polygon points={points} fill="var(--screen)" fillOpacity={0.86} />
-        <g transform={`translate(${screen.x} ${screen.y}) skewY(${skewDeg.toFixed(2)})`}>
-          <g className="screen-lines">
-            {spans.map((span, index) => (
-              <rect
-                key={index}
-                x={3}
-                y={3 + index * step}
-                width={Math.max(5, (screen.w - 6) * span)}
-                height={1.6}
-                rx={0.5}
-                fill={index % 3 === 0 ? "var(--code-b)" : index % 3 === 1 ? "var(--code-a)" : "var(--code-c)"}
-              />
-            ))}
-          </g>
-        </g>
-      </g>
-    </g>
-  );
-}
-
-function Bubble({ id, on }: { id: AgentId; on: boolean }) {
-  const spot = BUBBLES[id];
-  return (
-    <g className={on ? "bubble is-on" : "bubble"}>
-      <rect x={spot.x} y={spot.y} width={28} height={16} rx={8} />
-      <circle className="bubble-dot" cx={spot.x + 8} cy={spot.y + 8} r={1.5} />
-      <circle className="bubble-dot" cx={spot.x + 14} cy={spot.y + 8} r={1.5} />
-      <circle className="bubble-dot" cx={spot.x + 20} cy={spot.y + 8} r={1.5} />
-    </g>
-  );
-}
-
-/** Soft monitor light around a working bot's screen. */
-function CastGlow({ id }: { id: AgentId }) {
-  const screen = SCREENS.find((item) => item.id === id);
-  const body = CAST[id].body;
-  if (screen) {
-    return (
-      <ellipse
-        className="cast-glow"
-        cx={screen.x + screen.w / 2}
-        cy={screen.y + (screen.h + screen.skew) / 2}
-        rx={screen.w * 1.9}
-        ry={(screen.h + screen.skew) * 1.4}
-        fill="url(#cast-glow)"
-      />
-    );
+function Crown({ id }: { id: AgentId }) {
+  switch (id) {
+    case "site":
+      return <g transform="translate(0 26) rotate(-9)">
+        <path fill="#53734a" d="M0 0Q-17 0-19-14Q-3-14 0 0Z" />
+        <path fill="#85a460" d="M-1 0Q2-17 19-16Q16-2-1 0Z" />
+        <path d="M-1 2L12-11" stroke="#b5c486" strokeWidth="1.5" />
+      </g>;
+    case "general":
+      return <g><path d="M-5 23L-11 8" stroke="#43566b" strokeWidth="3" />
+        <circle cx="-11" cy="8" r="5" fill="#d59851" /><circle cx="-10" cy="6" r="2" fill="#ffe5ac" /></g>;
+    case "x":
+      return <g><path d="M-31 43L-28 11Q-27 7-9 25H11L26 10Q30 8 30 41Z" />
+        <path fill="#454358" d="M-26 30L-25 16-15 26M17 25L26 16 26 31Z" /></g>;
+    case "trading":
+      return <g transform="translate(2 21) rotate(-10)">
+        <path fill="#ede8d9" d="M-21 3C-24-4-13-6-10-10Q1-18 11-10C25-6 23 5 13 6Z" />
+        <ellipse cy="-5" rx="9" ry="6.5" fill="#daa043" /><ellipse cx="2" cy="-8" rx="4" ry="1.5" fill="#f8cf7a" />
+      </g>;
   }
-  return (
-    <ellipse
-      className="cast-glow"
-      cx={body.x + body.w / 2}
-      cy={body.y + body.h / 2}
-      rx={body.w * 1.1}
-      ry={body.h * 0.9}
-      fill="url(#cast-glow)"
-    />
-  );
 }
 
-/** Painted characters. Motion is CSS on these groups; the pictures themselves do not change. */
-export default function Cast({ status, listen, intro, busy, gaze, focus }: Props) {
+type Props = { id: AgentId; state: AgentState; pose: Pose; dark: boolean; wave: boolean };
+
+export default function Cast({ id, state, pose, dark, wave }: Props) {
+  const seat = SEATS[id];
+  const desk = DESKS[id];
+  const [shine, base, shade] = suits[id][dark ? "night" : "day"];
+  const paint = `url(#suit-${id})`;
+  const standing = pose.away || pose.action === "rise";
+  const glass = `url(#glass-${id})`;
   return (
-    <>
-      {ORDER.map((id) => {
-        const part = CAST[id];
-        const state = status[id];
-        const eyes = EYES.filter((eye) => eye.id === id);
-        const lean = leanToward(id, focus);
-        return (
-          <g
-            key={id}
-            className="mascot"
-            data-mascot={id}
-            data-state={state}
-            data-listen={listen === id ? "true" : "false"}
-            data-intro={intro === id ? "true" : "false"}
-            data-variant={VARIANT[id]}
-            data-face={FACE[id]}
-            style={{ ["--lag" as string]: LAG[id], ["--lean" as string]: `${lean}deg` }}
-          >
-            <image
-              className="mascot-shadow"
-              data-part="shadow"
-              href={src(id, "shadow")}
-              x={part.shadow.x}
-              y={part.shadow.y}
-              width={part.shadow.w}
-              height={part.shadow.h}
-            />
-            <g className="mascot-hop">
-              <g className="mascot-listen">
-                <g className="mascot-act">
-                  <image
-                    className="cast-light"
-                    data-part="body"
-                    href={src(id, "body", "light")}
-                    x={part.body.x}
-                    y={part.body.y}
-                    width={part.body.w}
-                    height={part.body.h}
-                  />
-                  <image
-                    className="cast-dark"
-                    data-part="body"
-                    href={src(id, "body", "dark")}
-                    x={part.body.x}
-                    y={part.body.y}
-                    width={part.body.w}
-                    height={part.body.h}
-                  />
-                  {eyes.map((eye) => {
-                    const target = focus && focus !== id ? seatPoint(focus) : gaze;
-                    const off = gazeOffset(target, eye);
-                    if (eye.vector) {
-                      const rx = eye.rx ?? 2.8;
-                      const ry = eye.ry ?? 3.3;
-                      const rot = eye.rot ?? 0;
-                      return (
-                        <g
-                          key={`${eye.x}-${eye.y}`}
-                          className="eye is-vector"
-                          transform={`translate(${eye.x} ${eye.y}) rotate(${rot})`}
-                        >
-                          <g
-                            className="gaze"
-                            style={{ ["--gx" as string]: `${off.x}px`, ["--gy" as string]: `${off.y}px` }}
-                          >
-                            <g className="eye-blink">
-                              <ellipse
-                                rx={rx}
-                                ry={ry}
-                                className={eye.light ? "pupil is-light is-vector" : "pupil is-vector"}
-                              />
-                              <circle
-                                className="eye-shine"
-                                cx={-rx * 0.28}
-                                cy={-ry * 0.3}
-                                r={Math.max(0.75, rx * 0.26)}
-                              />
-                            </g>
-                          </g>
-                        </g>
-                      );
-                    }
-                    return (
-                      <g key={`${eye.x}-${eye.y}`} className="eye" transform={`translate(${eye.x} ${eye.y})`}>
-                        <g
-                          className="gaze"
-                          style={{ ["--gx" as string]: `${off.x}px`, ["--gy" as string]: `${off.y}px` }}
-                        >
-                          <circle r={eye.light ? 2.5 : 2.15} className={eye.light ? "pupil is-light" : "pupil"} />
-                        </g>
-                        <ellipse className="lid" rx={eye.light ? 3.1 : 2.7} ry={eye.light ? 2.6 : 2.3} />
-                      </g>
-                    );
-                  })}
-                  {part.top && (
-                    <g className="mascot-top">
-                      <image
-                        className="cast-light"
-                        data-part="top"
-                        href={src(id, "top", "light")}
-                        x={part.top.x}
-                        y={part.top.y}
-                        width={part.top.w}
-                        height={part.top.h}
-                      />
-                      <image
-                        className="cast-dark"
-                        data-part="top"
-                        href={src(id, "top", "dark")}
-                        x={part.top.x}
-                        y={part.top.y}
-                        width={part.top.w}
-                        height={part.top.h}
-                      />
-                    </g>
-                  )}
-                </g>
-                <Bubble id={id} on={state === "chatting"} />
+    <svg className="room-overlay" data-standing={standing || undefined} data-left={pose.left || undefined} viewBox={`0 0 ${seat.w} ${seat.h}`} aria-hidden="true">
+      <defs>
+        <radialGradient id={`suit-${id}`} cx=".68" cy=".16" r=".87">
+          <stop stopColor={shine} />
+          <stop offset=".5" stopColor={base} />
+          <stop offset="1" stopColor={shade} />
+        </radialGradient>
+        <linearGradient id={`glass-${id}`} x2=".32" y2="1">
+          <stop stopColor={dark ? "#354458" : "#536270"} />
+          <stop offset=".52" stopColor="#1c2939" />
+          <stop offset="1" stopColor="#101926" />
+        </linearGradient>
+      </defs>
+      <g transform={`translate(${seat.w / 2} 0)`}>
+        <ellipse className="foot-shadow" cy="142" rx="33" ry="8" fill="var(--contact)" />
+        <g className={`crew ${pose.duration ? "walking" : state}`} fill={paint}>
+          <g className="legs">
+          {[-1, 1].map(s => (
+            <g key={s} className="boot">
+              <rect x={s * 13 - 7} y="111" width="14" height="23" rx="6" fill={shade} />
+              <rect x={s * 13 - 10} y="124" width="23" height="18" rx="8" />
+            </g>
+          ))}
+          </g>
+          <g className="torso">
+          <rect x="-24" y="70" width="49" height="51" rx="19" />
+          <path fill={shade} opacity=".62" d="M-24 85Q-1 102 25 83L22 74H-19Z" />
+          <path d="M-20 101Q0 112 22 100" fill="none" stroke={shade} strokeWidth="1.5" />
+          <circle cx="14" cy="98" r="3" fill={shine} />
+          {id === "general" && <path d="M-22 90Q0 105 23 90L21 97Q0 111-22 97Z" fill="#365376" />}
+          {id === "x" && <path d="M-19 112Q-44 118-39 96Q-37 89-33 91" fill="none" stroke={base} strokeWidth="7" strokeLinecap="round" />}
+          {id === "trading" && <path fill="#f3e7cd" d="M-11 87L3 94 16 85 13 102 3 96-9 102Z" />}
+          <g className="helmet">
+            <g className="shell">
+            <Crown id={id} />
+            <path d="M-35 50Q-35 20 0 20Q34 20 35 46V58Q35 81 4 84Q-35 86-35 55Z" />
+            <path d="M-23 31Q-4 13 21 27" stroke={shine} strokeWidth="2" opacity=".5" fill="none" />
+            <g className="face">
+              <rect x="-23" y="-18" width="47" height="37" rx="16" fill={glass} stroke={shade} strokeWidth="1.5" />
+              <path d="M-17-9Q-11-15 5-14" stroke="#adbcc8" strokeWidth="2" opacity=".35" fill="none" />
+              <g className="visor" fill="#b4e8e5">
+                <rect x="-8" y="-5" width="5" height="11" rx="2.5" />
+                <rect x="10" y="-5" width="5" height="11" rx="2.5" />
+              </g>
+              <path className="smile" d="M0 9q3 3 6 0" stroke="#a5d6d8" strokeWidth="1.5" fill="none" />
+            </g>
+            <g className="ear">
+              <ellipse cx="-17" cy="56" rx="8" ry="12" fill={shade} />
+              <ellipse cx="-19" cy="55" rx="7" ry="11" />
+              {id === "general" && <g>
+                <path d="M-20 53Q-23 17 4 20Q20 20 27 32" stroke="#304663" strokeWidth="5" fill="none" />
+                <rect x="-29" y="42" width="19" height="26" rx="8" fill="#344966" />
+                <rect x="-25" y="46" width="10" height="17" rx="5" fill={base} />
+                <path d="M-17 62Q-15 74 2 71" stroke="#344966" strokeWidth="3" fill="none" />
+              </g>}
+            </g>
+            </g>
+          </g>
+          </g>
+          <g className="near-arm">
+            <ellipse className="hand" rx="10" ry="11" />
+          </g>
+          <g className="far-arm">
+            <g className={wave ? "wave" : undefined}>
+              <rect className="forearm" x="0" y="-6" height="12" rx="6" fill={shade} />
+              <g className="palm">
+                <ellipse className="hand" rx="10" ry="11" />
               </g>
             </g>
           </g>
-        );
-      })}
-      {ORDER.map((id) => {
-        const desk = DESKS[id];
-        if (!desk) return null;
-        return (
-          <g key={`desk-${id}`} className="desk-front" data-desk={id}>
-            <image
-              className="cast-light"
-              href={`/studio/room/desk-${id}-light.webp`}
-              x={desk.x}
-              y={desk.y}
-              width={desk.w}
-              height={desk.h}
-            />
-            <image
-              className="cast-dark"
-              href={`/studio/room/desk-${id}-dark.webp`}
-              x={desk.x}
-              y={desk.y}
-              width={desk.w}
-              height={desk.h}
-            />
-          </g>
-        );
-      })}
-      {ORDER.map((id) => (
-        <ScreenCode key={`screen-${id}`} id={id} on={status[id] === "working"} />
-      ))}
-      {ORDER.map((id) => (status[id] === "working" ? <CastGlow key={`glow-${id}`} id={id} /> : null))}
-      <g className={busy ? "rack is-busy" : "rack"} aria-hidden="true">
-        {LEDS.map((led, index) => (
-          <circle
-            key={`${led.x}-${led.y}-${led.k}`}
-            className={`led led-${led.k}`}
-            cx={led.x}
-            cy={led.y}
-            r={2.15}
-            style={{ animationDelay: `${(index % 6) * 0.17}s` }}
-          />
-        ))}
+        </g>
       </g>
-    </>
+      {!pose.away && desk && (
+        <image className="chair" href={`/studio/room/desk-${id}-${dark ? "dark" : "light"}.webp`}
+          x={desk.x-seat.x} y={desk.y-seat.y} width={desk.w} height={desk.h} />
+      )}
+      {state === "chatting" && !wave && (
+        <g className="chat-bubble" transform={`translate(${seat.w / 2} -12)`}>
+          <path fill={dark ? "#c4cede" : "#faf8f2"} d="M-11-11H11a11 11 0 0 1 0 22H5L-3 17V11H-11a11 11 0 0 1 0-22" />
+          {[-9, 0, 9].map(x => <circle key={x} cx={x} r="3" fill={shade} />)}
+        </g>
+      )}
+    </svg>
   );
 }

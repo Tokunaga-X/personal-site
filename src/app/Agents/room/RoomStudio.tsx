@@ -1,5 +1,5 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import type { TranslationKey } from "../../constants/translations";
+import type { SupportedLanguage, TranslationKey } from "../../constants/translations";
 import {
   AGENT_IDS,
   BOTS,
@@ -8,6 +8,7 @@ import {
   isAgentState,
   type AgentId,
   type AgentState,
+  type StudioBot,
 } from "../../data/agents";
 import { DarkModeContext } from "../../store/DarkModeContext";
 import { LanguageContext } from "../../store/LanguageContext";
@@ -36,6 +37,11 @@ function resolveAgentId(raw: string): AgentId | null {
   }
   if ((AGENT_IDS as readonly string[]).includes(key)) return key as AgentId;
   return null;
+}
+
+function scheduleText(bot: StudioBot, language: SupportedLanguage): string {
+  if (bot.schedule.length === 0) return "";
+  return bot.schedule.map((item) => item.label[language]).join(" · ");
 }
 
 function pct(value: number, total: number) {
@@ -74,16 +80,20 @@ export default function RoomStudio() {
   const [greeting, setGreeting] = useState<OpenId>("");
   const cardRef = useRef<HTMLDivElement>(null);
 
+  const botRefs = useRef(new Map<string, HTMLButtonElement>());
   const serverRefs = useRef(new Map<string, HTMLButtonElement>());
   const touchIds = useRef(new Set<string>());
   const stageRef = useRef<HTMLDivElement>(null);
   const { positions, paused } = useRoutine(stageRef, !!override);
   const status = withOverride(idleStatus(), override);
 
+  const openBot = BOTS.find((bot) => bot.id === openId);
   const openServer = SERVERS.find((server) => server.id === openId);
-  const open = openServer
-    ? { name: openServer.name[language], intro: openServer.intro[language] }
-    : null;
+  const open = openBot
+    ? { name: openBot.name[language], intro: openBot.intro[language] }
+    : openServer
+      ? { name: openServer.name[language], intro: openServer.intro[language] }
+      : null;
 
   useLayoutEffect(() => {
     document.documentElement.classList.toggle("dark", darkMode);
@@ -97,6 +107,7 @@ export default function RoomStudio() {
       const id = openId;
       setOpenId("");
       window.requestAnimationFrame(() => {
+        botRefs.current.get(id)?.focus();
         serverRefs.current.get(id)?.focus();
       });
     };
@@ -116,10 +127,9 @@ export default function RoomStudio() {
   }, [openId]);
 
   const toggle = (id: OpenId) => {
-    if (BOTS.some(bot => bot.id === id)) {
-      setOpenId("");
-      setGreeting(id === greeting ? "" : id);
-      return;
+    if (id !== openId && BOTS.some(bot => bot.id === id) &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setGreeting(id);
     }
     setOpenId(id === openId ? "" : id);
   };
@@ -157,6 +167,7 @@ export default function RoomStudio() {
             const pose = positions[bot.id];
             const state = override ? status[bot.id] : pose.state;
             const name = bot.name[language];
+            const schedule = scheduleText(bot, language);
             const cx = seat.x + seat.w / 2;
             const bottom = seat.y + seat.h;
             return (
@@ -181,12 +192,30 @@ export default function RoomStudio() {
                   if (event.animationName === "crew-wave") setGreeting("");
                 }}
                 data-away={pose.away || undefined}
+                data-active={openId === bot.id ? "true" : undefined}
+                ref={(node) => {
+                  if (node) botRefs.current.set(bot.id, node);
+                  else botRefs.current.delete(bot.id);
+                }}
                 aria-label={`${name}, ${t(STATE_KEY[state])}`}
+                aria-describedby={schedule ? `agent-tip-${bot.id}` : undefined}
+                aria-expanded={openId === bot.id}
+                aria-controls={openId === bot.id ? "studio-intro" : undefined}
                 onPointerDown={markPointer(bot.id)}
                 onClick={() => toggle(bot.id)}
               >
                 <Cast id={bot.id} state={state} pose={pose} dark={darkMode} wave={greeting === bot.id} />
-                <span className="agent-tag-name">{name}</span>
+                <span className="agent-hud">
+                  <span className="agent-hud-head">
+                    <span className="agent-hud-dot" aria-hidden="true" />
+                    <span className="agent-tag-name">{name}</span>
+                  </span>
+                  {schedule && (
+                    <span className="agent-tip" role="tooltip" id={`agent-tip-${bot.id}`}>
+                      {schedule}
+                    </span>
+                  )}
+                </span>
               </button>
             );
           })}

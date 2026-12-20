@@ -42,7 +42,7 @@ export const translations = {
     stackSecurity: "Security",
 
     agents: "Agents",
-    agentsLead: "Click a character to say hello or a server rack for details.",
+    agentsLead: "Meet my Grok Bots and cloud servers. Activity in the studio is simulated. Click a bot or rack to learn more.",
     agentsScene: "Pixel studio of agents at their desks",
     agentsNoTasks: "No scheduled tasks",
     agentsTaskOne: "1 scheduled task",
@@ -129,7 +129,7 @@ export const translations = {
     stackSecurity: "安全",
 
     agents: "Agents",
-    agentsLead: "点击角色打个招呼，点击机柜查看服务器信息。",
+    agentsLead: "这里是我在用的 Grok Bot 和云服务器。办公室里的活动是模拟的，点击角色或机柜可以查看介绍。",
     agentsScene: "像素工作室，几个 agent 在各自的工位上",
     agentsNoTasks: "暂无定时任务",
     agentsTaskOne: "1 个定时任务",

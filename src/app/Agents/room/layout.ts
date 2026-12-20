@@ -12,9 +12,6 @@ export const SEATS = {
   trading: { id: "trading" as const, x: 844, y: 388, w: 92, h: 180 },
 };
 
-// Local y-coordinate of the keys, shared by seated sprites and empty desks.
-export const KEY_Y = { site: 78, general: 81, x: 63, trading: 75 };
-
 export const RACK_HITS: Record<"hostinger" | "tencent", Box> = {
   hostinger: { x: 992, y: 158, w: 118, h: 300 },
   tencent: { x: 1104, y: 196, w: 96, h: 268 },

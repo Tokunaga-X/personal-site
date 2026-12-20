@@ -1,4 +1,5 @@
 import { AGENT_IDS, type AgentId } from "../../data/agents";
+import { KEY_Y, SEATS } from "./layout";
 import type { Pose } from "./useRoutine";
 
 // Top-left inner corners and screen slopes in the 1280px room artwork.
@@ -48,7 +49,28 @@ export default function Office({ positions, selected }: Props) {
           <stop stopColor="#ffdb97" stopOpacity=".48" />
           <stop offset="1" stopColor="#ffc680" stopOpacity="0" />
         </radialGradient>
+        <g id="desk-mat">
+          <rect x="-40" y="-13" width="76" height="27" rx="4" fill="#454956" />
+          <rect x="-39" y="-12" width="74" height="25" rx="3" fill="#636571" />
+        </g>
+        <g id="empty-keyboard">
+          <rect x="-23" y="-11" width="46" height="22" rx="3" fill="#241f26" />
+          {[-8, -4, 0, 4].map(y => <path key={y} d={`M-21 ${y}h42`} stroke="#655d65" strokeWidth="3" strokeDasharray="3 1" />)}
+        </g>
       </defs>
+      {/* Fitted desk mats hide the old peripherals in both room backgrounds. */}
+      <use href="#desk-mat" transform="matrix(1 .44 -.85 .65 440 347)" />
+      <use href="#desk-mat" transform="matrix(1 .44 -.85 .65 613 381)" />
+      <use href="#desk-mat" transform="matrix(1 .44 -.85 .65 782 407)" />
+      <use href="#desk-mat" transform="matrix(1 .44 -.85 .65 927 464)" />
+      {AGENT_IDS.map(id => {
+        const pose = positions[id];
+        if (!(pose.away || pose.action === "rise" || pose.action === "lower" || selected === id)) return null;
+        const seat = SEATS[id];
+        const x = seat.x + seat.w / 2 + 27;
+        const y = seat.y + KEY_Y[id];
+        return <use key={id} href="#empty-keyboard" transform={`matrix(.82 -.48 .87 .4 ${x} ${y})`} />;
+      })}
       <g className="task-light" data-dim={positions.trading.away || undefined}>
         <ellipse cx="913" cy="438" rx="106" ry="52" fill="url(#desk-pool)" />
         <ellipse cx="877" cy="356" rx="28" ry="20" fill="url(#desk-pool)" />

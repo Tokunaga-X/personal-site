@@ -259,8 +259,11 @@ html.dark .room-stage .server-tag .server-hud-name,
 .smile, .legs, .foot-shadow { opacity: 0; }
 .legs { transform: translateY(-17px) scaleY(.45); }
 .torso { transform: translate(0, calc(var(--desk-y) - 82px)); }
-.near-arm { transform: translate(18px, calc(var(--desk-y) + 5px)); }
-.far-arm { transform: translate(17px, calc(var(--desk-y) + 10px)) rotate(-12deg); }
+.near-arm { transform: translate(0, calc(var(--desk-y) + 18px)); }
+.near-arm .hand { transform: translateX(27px); }
+.agent-tag:is([data-greeting], :not([data-action="work"])) .sleeve { transform: scaleX(0); }
+.agent-tag:is([data-greeting], :not([data-action="work"])) .near-arm .hand { transform: none; }
+.far-arm { transform: translate(17px, calc(var(--desk-y) + 7px)) rotate(-12deg); }
 .forearm { width: var(--reach); }
 .palm { transform: translateX(var(--reach)); }
 .agent-tag:is([data-greeting], :not([data-action="work"])) { --reach: 17px; }
@@ -270,9 +273,9 @@ html.dark .room-stage .server-tag .server-hud-name,
 .agent-tag[data-greeting] .palm { transform: translateX(24px); }
 .chair { transform-origin: 44% 72%; }
 .agent-tag[data-bot="site"] .shell { transform: scale(.91, .94); }
-.agent-tag[data-bot="general"] .shell { transform: scale(1.07, .9); }
-.agent-tag[data-bot="x"] .shell { transform: scale(.88, 1.04); }
-.agent-tag[data-bot="trading"] .shell { transform: scale(.92, 1.13); }
+.agent-tag[data-bot="general"] .shell { transform: scale(.94, .91); }
+.agent-tag[data-bot="x"] .shell { transform: scale(.9, .96); }
+.agent-tag[data-bot="trading"] .shell { transform: scale(.91, .98); }
 .agent-tag[data-bot="trading"] .torso > rect { rx: 24px; }
 
 .agent-tag:is([data-action="push"], [data-action="settle"]) .chair { transform: skewX(5deg); }
@@ -288,11 +291,14 @@ html.dark .room-stage .server-tag .server-hud-name,
 .agent-tag[data-away] .torso { transform: none; }
 .agent-tag[data-away] .near-arm { transform: translate(-26px, 99px); }
 .agent-tag[data-away] .far-arm { transform: translate(16px, 88px) rotate(35deg); }
-.agent-tag:is([data-away], [data-greeting]) .face { transform: translate(10px, 53px) rotate(-7deg); }
+/* The band follows the skull while the ear cup moves towards the rim. */
+.headband { d: path("M-20 54 C-23 14 11 9 31 38"); }
+.far-cup { opacity: 0; }
+.agent-tag:is([data-away], [data-greeting]) .far-cup { opacity: 1; }
+.agent-tag:is([data-away], [data-greeting]) .headband { d: path("M-32 54 C-35 6 35 6 32 54"); }
+.agent-tag:is([data-away], [data-greeting]) .face { transform: translate(5px, 54px) rotate(-4deg); }
 .agent-tag:is([data-away], [data-greeting]) .ear { transform: translateX(-12px); }
 .agent-tag:is([data-away], [data-greeting]) .smile { opacity: 1; }
-.agent-tag .room-overlay[data-left] .face { transform: translate(-10px, 53px) rotate(7deg); }
-.agent-tag .room-overlay[data-left] .ear { transform: translateX(11px) scaleX(-1); }
 .agent-tag[data-greeting]:not([data-away]) .torso { transform: translate(-3px, -7px); }
 .task-light { opacity: .36; }
 .room-stage.is-dark .task-light { opacity: .9; }
@@ -302,7 +308,8 @@ html.dark .room-stage .server-tag .server-hud-name,
 .rack-lights[data-busy] { opacity: 1; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .torso, .near-arm, .far-arm, .palm, .face, .ear, .smile, .legs, .foot-shadow, .chair {
+  .headband { transition: d .46s ease-in-out; }
+  .torso, .near-arm, .sleeve, .near-arm .hand, .far-arm, .palm, .face, .ear, .far-cup, .smile, .legs, .foot-shadow, .chair {
     transition: transform .46s ease-in-out, opacity .34s ease;
   }
   .forearm { transition: width .46s ease-in-out; }
@@ -310,15 +317,15 @@ html.dark .room-stage .server-tag .server-hud-name,
   .visor { animation: crew-blink var(--blink, 5s) infinite; }
   .helmet { animation: crew-nod var(--rhythm, 3s) ease-in-out infinite alternate; }
   .chatting .helmet { animation-duration: .76s; }
-  .chatting .near-arm .hand { animation: gesture 1.9s ease-in-out infinite; }
-  .agent-tag:nth-child(even) .chatting .near-arm .hand { animation-delay: -.95s; }
-  .working .hand { animation: crew-type .58s infinite; }
-  .working .far-arm .hand { animation-delay: -.29s; }
+  .chatting .near-arm .wrist { animation: gesture 1.9s ease-in-out infinite; }
+  .agent-tag:nth-child(even) .chatting .near-arm .wrist { animation-delay: -.95s; }
+  .working .wrist, .working .far-arm .hand { animation: crew-type 1.35s ease-in-out infinite; }
+  .working .far-arm .hand { animation-delay: -.32s; }
   [data-bot="general"] .working .far-arm .hand { animation: mouse 4s ease-in-out infinite; }
   [data-bot="x"] .working .far-arm .hand { animation: mouse 3s ease-in-out infinite; }
-  [data-bot="x"] .working .near-arm .hand { animation: gesture 8s ease-in-out infinite; }
-  [data-bot="trading"] .working .hand { animation-duration: 1.7s; }
-  [data-greeting] .working .hand { animation-play-state: paused; }
+
+  [data-bot="trading"] .working :is(.hand, .wrist) { animation-duration: 1.7s; }
+  .agent-tag:is([data-greeting], :not([data-action="work"])) .working :is(.hand, .wrist) { animation: none; }
   .walking { animation: crew-step .24s ease-in-out infinite alternate; }
   .walking .boot { animation: stride .24s infinite alternate; }
   .walking .boot:first-child { animation-delay: -.24s; }
@@ -344,10 +351,10 @@ html.dark .room-stage .server-tag .server-hud-name,
 @keyframes blink { 40%, 64% { opacity: .18; } }
 @keyframes scroll-feed { 0%, 60% { transform: none; } 90%, 100% { transform: translateY(-14px); } }
 @keyframes crew-blink { 45%, 49% { transform: scaleY(1); } 47% { transform: scaleY(.1); } }
-@keyframes crew-nod { to { transform: translateY(3px) rotate(3deg); } }
-@keyframes crew-type { 20%, 66% { transform: translateY(-4px); } 38% { transform: none; } }
+@keyframes crew-nod { to { transform: translateY(1px) rotate(1.5deg); } }
+@keyframes crew-type { 12%, 40%, 79% { transform: rotate(-4deg) translateY(-.8px); } 22%, 52%, 90% { transform: none; } }
 @keyframes mouse { 44%, 69% { transform: translate(-5px, 3px); } 78% { transform: translate(1px, -2px); } }
-@keyframes gesture { 28%, 44% { transform: translate(-5px,-10px); } }
+@keyframes gesture { 28%, 44% { transform: translateY(-4px) rotate(-16deg); } }
 @keyframes stride { to { transform: translateY(-6px); } }
 @keyframes crew-step {
   from { transform: rotate(-2deg); }
@@ -355,6 +362,6 @@ html.dark .room-stage .server-tag .server-hud-name,
 }
 @keyframes crew-wave {
   0%, 12%, 100% { transform: rotate(0); }
-  34%, 58%, 80% { transform: rotate(-84deg); }
-  46%, 69% { transform: rotate(-49deg); }
+  34%, 58%, 80% { transform: rotate(-72deg); }
+  46%, 69% { transform: rotate(-43deg); }
 }

@@ -41,7 +41,7 @@ export default function Cast({ id, state, pose, dark, wave }: Props) {
   const standing = pose.away || pose.action === "rise";
   const glass = `url(#glass-${id})`;
   return (
-    <svg className="room-overlay" data-standing={standing || undefined} data-left={pose.left || undefined} viewBox={`0 0 ${seat.w} ${seat.h}`} aria-hidden="true">
+    <svg className="room-overlay" data-standing={standing || undefined} viewBox={`0 0 ${seat.w} ${seat.h}`} aria-hidden="true">
       <defs>
         <radialGradient id={`suit-${id}`} cx=".68" cy=".16" r=".87">
           <stop stopColor={shine} />
@@ -66,7 +66,7 @@ export default function Cast({ id, state, pose, dark, wave }: Props) {
           ))}
           </g>
           <g className="torso">
-          <rect x="-24" y="70" width="49" height="51" rx="19" />
+          <rect x="-26" y="72" width="52" height="49" rx="20" />
           <path fill={shade} opacity=".62" d="M-24 85Q-1 102 25 83L22 74H-19Z" />
           <path d="M-20 101Q0 112 22 100" fill="none" stroke={shade} strokeWidth="1.5" />
           <circle cx="14" cy="98" r="3" fill={shine} />
@@ -74,10 +74,15 @@ export default function Cast({ id, state, pose, dark, wave }: Props) {
           {id === "x" && <path d="M-19 112Q-44 118-39 96Q-37 89-33 91" fill="none" stroke={base} strokeWidth="7" strokeLinecap="round" />}
           {id === "trading" && <path fill="#f3e7cd" d="M-11 87L3 94 16 85 13 102 3 96-9 102Z" />}
           <g className="helmet">
+            <g transform={pose.left ? "scale(-1 1)" : undefined}>
             <g className="shell">
             <Crown id={id} />
             <path d="M-35 50Q-35 20 0 20Q34 20 35 46V58Q35 81 4 84Q-35 86-35 55Z" />
             <path d="M-23 31Q-4 13 21 27" stroke={shine} strokeWidth="2" opacity=".5" fill="none" />
+            {id === "general" && <>
+              <path className="headband" stroke="#304663" strokeWidth="5" fill="none" />
+              <rect className="far-cup" x="30" y="43" width="9" height="23" rx="4.5" fill="#344966" />
+            </>}
             <g className="face">
               <rect x="-23" y="-18" width="47" height="37" rx="16" fill={glass} stroke={shade} strokeWidth="1.5" />
               <path d="M-17-9Q-11-15 5-14" stroke="#adbcc8" strokeWidth="2" opacity=".35" fill="none" />
@@ -91,25 +96,29 @@ export default function Cast({ id, state, pose, dark, wave }: Props) {
               <ellipse cx="-17" cy="56" rx="8" ry="12" fill={shade} />
               <ellipse cx="-19" cy="55" rx="7" ry="11" />
               {id === "general" && <g>
-                <path d="M-20 53Q-23 17 4 20Q20 20 27 32" stroke="#304663" strokeWidth="5" fill="none" />
                 <rect x="-29" y="42" width="19" height="26" rx="8" fill="#344966" />
                 <rect x="-25" y="46" width="10" height="17" rx="5" fill={base} />
-                <path d="M-17 62Q-15 74 2 71" stroke="#344966" strokeWidth="3" fill="none" />
+                <path d="M-17 62Q-15 74 0 73" stroke="#344966" strokeWidth="3" fill="none" />
               </g>}
             </g>
             </g>
+            </g>
           </g>
-          </g>
-          <g className="near-arm">
-            <ellipse className="hand" rx="10" ry="11" />
           </g>
           <g className="far-arm">
             <g className={wave ? "wave" : undefined}>
               <rect className="forearm" x="0" y="-6" height="12" rx="6" fill={shade} />
               <g className="palm">
-                <ellipse className="hand" rx="10" ry="11" />
+                <ellipse className="hand" rx="8.5" ry="9" />
               </g>
             </g>
+          </g>
+          <g className="near-arm">
+            <g className="wrist">
+              <rect className="sleeve" x="0" y="-5.5" width="27" height="11" rx="5.5" fill={shade} />
+              <ellipse className="hand" rx="8.5" ry="8" />
+            </g>
+            <circle r="8" />
           </g>
         </g>
       </g>

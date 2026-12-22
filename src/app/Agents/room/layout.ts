@@ -4,13 +4,16 @@ export const VIEW = { w: 1280, h: 720 };
 
 export type Box = { x: number; y: number; w: number; h: number };
 
-/** Hover/click targets, sized to each seated bot and its chair so the name tag sits right below the chair base. */
+/** Hover/click targets, sized to each seated bot and its chair. */
 export const SEATS = {
   site: { id: "site" as const, x: 356, y: 268, w: 94, h: 176 },
   general: { id: "general" as const, x: 528, y: 300, w: 96, h: 180 },
   x: { id: "x" as const, x: 700, y: 344, w: 90, h: 168 },
   trading: { id: "trading" as const, x: 844, y: 388, w: 92, h: 180 },
 };
+
+// Local y-coordinate of the keys, shared by hands and keyboards.
+export const KEY_Y = { site: 78, general: 81, x: 63, trading: 75 };
 
 export const RACK_HITS: Record<"hostinger" | "tencent", Box> = {
   hostinger: { x: 992, y: 158, w: 118, h: 300 },
@@ -21,7 +24,7 @@ export const RACK_HITS: Record<"hostinger" | "tencent", Box> = {
  * Foreground chair backrest + front armrest cutouts, extracted pixel-exact from
  * the 2560×1440 room bitmaps (public/studio/room/desk-*-*.webp). Drawn above
  * the cast so each bot is cradled inside its office chair while breathing,
- * typing, leaning, or hopping.
+ * typing or waving.
  */
 export const DESKS: Partial<Record<"site" | "general" | "x" | "trading", Box>> = {
   site: { x: 354, y: 324, w: 90, h: 126 },

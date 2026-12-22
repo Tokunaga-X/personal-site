@@ -1,5 +1,5 @@
 import { AGENT_IDS, type AgentId } from "../../data/agents";
-import type { Pose } from "./useRoutine";
+import { KEY_Y, SEATS } from "./layout";
 
 // Top-left inner corners and screen slopes in the 1280px room artwork.
 const monitors = {
@@ -38,9 +38,9 @@ function Display({ id }: { id: AgentId }) {
   }
 }
 
-type Props = { positions: Record<AgentId, Pose>; selected: string };
+type Props = { selected: string };
 
-export default function Office({ positions, selected }: Props) {
+export default function Office({ selected }: Props) {
   return (
     <svg className="room-overlay office" viewBox="0 0 1280 720" aria-hidden="true">
       <defs>
@@ -48,8 +48,27 @@ export default function Office({ positions, selected }: Props) {
           <stop stopColor="#ffdb97" stopOpacity=".48" />
           <stop offset="1" stopColor="#ffc680" stopOpacity="0" />
         </radialGradient>
+        <g id="desk-mat">
+          <rect x="-40" y="-13" width="76" height="27" rx="4" fill="#514f52" />
+          <rect x="-39" y="-12" width="74" height="25" rx="3" fill="#777574" />
+        </g>
+        <g id="keybed">
+          <rect x="-23" y="-11" width="46" height="22" rx="3" fill="#241f26" />
+          {[-8, -4, 0, 4].map(y => <path key={y} d={`M-21 ${y}h42`} stroke="#655d65" strokeWidth="3" strokeDasharray="3 1" />)}
+        </g>
       </defs>
-      <g className="task-light" data-dim={positions.trading.away || undefined}>
+      {/* Fitted desk mats hide the old peripherals in both room backgrounds. */}
+      <use href="#desk-mat" transform="matrix(1 .44 -.85 .65 440 347)" />
+      <use href="#desk-mat" transform="matrix(1 .44 -.85 .65 613 381)" />
+      <use href="#desk-mat" transform="matrix(1 .44 -.85 .65 782 407)" />
+      <use href="#desk-mat" transform="matrix(1 .44 -.85 .65 927 464)" />
+      {AGENT_IDS.map(id => {
+        const seat = SEATS[id];
+        const x = seat.x + seat.w / 2 + 34;
+        const y = seat.y + KEY_Y[id];
+        return <use key={id} href="#keybed" transform={`matrix(1.22 .53 -.86 .65 ${x} ${y})`} />;
+      })}
+      <g className="task-light">
         <ellipse cx="913" cy="438" rx="106" ry="52" fill="url(#desk-pool)" />
         <ellipse cx="877" cy="356" rx="28" ry="20" fill="url(#desk-pool)" />
       </g>
@@ -59,7 +78,7 @@ export default function Office({ positions, selected }: Props) {
           <g key={id} transform={`matrix(1 ${slope} 0 1 ${x} ${y})`}>
             <rect width="51" height="34" rx="1" fill="#101620" />
             <svg width="51" height="34" overflow="hidden">
-              <g className="display" data-dim={positions[id].away || selected === id || undefined}
+              <g className="display"
                 fill="none" strokeWidth="1.7">
                 <rect width="51" height="34" fill="#202e40" />
                 <Display id={id} />

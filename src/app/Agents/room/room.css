@@ -1,11 +1,9 @@
 .room-studio {
   --led-g: #7dce78;
-  --contact: rgba(26, 40, 58, 0.28);
 }
 
 .room-studio.is-dark {
   --led-g: #8ed888;
-  --contact: rgba(0, 0, 0, 0.45);
 }
 .room-stage {
   container-type: inline-size;
@@ -37,7 +35,6 @@
 }
 
 .room-stage .agent-tag {
-  /* Nearest centres stay 145 room pixels apart, including mid-walk. */
   min-width: min(44px, 11.1cqw);
   min-height: 0;
   z-index: 1;
@@ -52,17 +49,10 @@
   margin-block: auto;
 }
 
-.room-stage .agent-tag[data-away] { z-index: 2; }
 .room-stage .agent-tag:is(:hover, :focus-visible, [data-active]) { z-index: 3; }
 
-/* A long schedule can span both speakers. Keep bubbles hidden through fade-out. */
-.chat-bubble { transition: visibility 0s 160ms; }
-.studio-tags:has(button:is(:hover, :focus-visible, [aria-expanded="true"], [data-active])) .chat-bubble {
-  visibility: hidden;
-  transition-delay: 0s;
-}
 
-.studio-tags:has(.agent-tag:is(:hover, :focus-visible)) .agent-tag:not(:hover, :focus-visible) .agent-hud,
+.studio-tags:has(.agent-tag:is(:not(.from-touch):hover, :focus-visible)) .agent-tag:not(:hover, :focus-visible) .agent-hud,
 .studio-tags:has(.agent-tag:hover) .agent-tag:focus-visible:not(:hover) .agent-hud {
   opacity: 0;
 }
@@ -142,28 +132,13 @@
   white-space: nowrap;
 }
 
-.room-stage .agent-tag .agent-tip {
-  position: static;
-  transform: none;
-  opacity: 1;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: 500 11px/1.25 var(--sans);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
-  color: rgba(245, 248, 252, 0.86);
-  text-shadow: 0 1px 3px rgba(15, 22, 32, 0.65);
-  text-align: center;
-  white-space: nowrap;
-}
 
 html.dark .room-stage .server-tag .server-hud-name,
 .room-stage.is-dark .server-tag .server-hud-name {
   color: #eef2f7;
 }
 
-.room-stage .agent-tag:hover .agent-hud,
+.room-stage .agent-tag:not(.from-touch):hover .agent-hud,
 .room-stage .agent-tag:focus-visible .agent-hud,
 .room-stage .agent-tag.is-selected .agent-hud,
 .room-stage .agent-tag[data-active="true"] .agent-hud,
@@ -236,103 +211,21 @@ html.dark .room-stage .server-tag .server-hud-name,
 
 .room-stage .agent-tag {
   padding: 0;
-  transition-property: translate;
-  transition-timing-function: ease-in-out;
 }
 
 .room-overlay { overflow: visible; }
-.room-stage.is-dark .crew { opacity: .93; }
+.room-stage.is-dark #desk-mat rect { fill: #35384a; }
 .room-studio.is-paused .room-stage * { animation-play-state: paused !important; }
 
-/* Desk heights and mouse positions measured from each workstation. */
-.agent-tag { --desk-y: 74px; --reach: 22px; }
-.agent-tag[data-bot="general"] { --desk-y: 77px; --reach: 36px; --blink: 4.1s; --rhythm: 2.5s; }
-.agent-tag[data-bot="x"] { --desk-y: 59px; --reach: 42px; --blink: 5.7s; --rhythm: 3.6s; }
-.agent-tag[data-bot="trading"] { --desk-y: 71px; --reach: 27px; --blink: 4.6s; --rhythm: 2.8s; }
 
-.crew, .helmet, .visor, .chair, .shell, .legs {
-  transform-box: fill-box;
-  transform-origin: center bottom;
-}
-.visor { transform-origin: center; }
-.face { transform: translate(19px, 49px) skewY(-15deg) scaleX(.68); }
-.smile, .legs, .foot-shadow { opacity: 0; }
-.legs { transform: translateY(-17px) scaleY(.45); }
-.torso { transform: translate(0, calc(var(--desk-y) - 82px)); }
-.near-arm { transform: translate(0, calc(var(--desk-y) + 18px)); }
-.near-arm .hand { transform: translateX(27px); }
-.agent-tag:is([data-greeting], :not([data-action="work"])) .sleeve { transform: scaleX(0); }
-.agent-tag:is([data-greeting], :not([data-action="work"])) .near-arm .hand { transform: none; }
-.far-arm { transform: translate(17px, calc(var(--desk-y) + 7px)) rotate(-12deg); }
-.forearm { width: var(--reach); }
-.palm { transform: translateX(var(--reach)); }
-.agent-tag:is([data-greeting], :not([data-action="work"])) { --reach: 17px; }
-.agent-tag[data-greeting] .near-arm { transform: translate(-14px, 95px); }
-.agent-tag[data-greeting] .far-arm { transform: translate(21px, 85px) rotate(18deg); }
-.agent-tag[data-greeting] .forearm { width: 24px; }
-.agent-tag[data-greeting] .palm { transform: translateX(24px); }
-.chair { transform-origin: 44% 72%; }
-.agent-tag[data-bot="site"] .shell { transform: scale(.91, .94); }
-.agent-tag[data-bot="general"] .shell { transform: scale(.94, .91); }
-.agent-tag[data-bot="x"] .shell { transform: scale(.9, .96); }
-.agent-tag[data-bot="trading"] .shell { transform: scale(.91, .98); }
-.agent-tag[data-bot="trading"] .torso > rect { rx: 24px; }
-
-.agent-tag:is([data-action="push"], [data-action="settle"]) .chair { transform: skewX(5deg); }
-.agent-tag:is([data-action="push"], [data-action="settle"]) .torso {
-  transform: translate(-6px, calc(var(--desk-y) - 76px)) rotate(-4deg);
-}
-.agent-tag:is([data-action="rise"], [data-action="lower"]) .torso {
-  transform: translate(9px, -13px) rotate(6deg);
-}
-.agent-tag:not([data-action="work"]) .near-arm { transform: translate(-2px, 98px); }
-.agent-tag:not([data-action="work"]) .far-arm { transform: translate(15px, 87px) rotate(20deg); }
-.room-overlay[data-standing] .legs, .room-overlay[data-standing] .foot-shadow { opacity: 1; transform: none; }
-.agent-tag[data-away] .torso { transform: none; }
-.agent-tag[data-away] .near-arm { transform: translate(-26px, 99px); }
-.agent-tag[data-away] .far-arm { transform: translate(16px, 88px) rotate(35deg); }
-/* The band follows the skull while the ear cup moves towards the rim. */
-.headband { d: path("M-20 54 C-23 14 11 9 31 38"); }
-.far-cup { opacity: 0; }
-.agent-tag:is([data-away], [data-greeting]) .far-cup { opacity: 1; }
-.agent-tag:is([data-away], [data-greeting]) .headband { d: path("M-32 54 C-35 6 35 6 32 54"); }
-.agent-tag:is([data-away], [data-greeting]) .face { transform: translate(5px, 54px) rotate(-4deg); }
-.agent-tag:is([data-away], [data-greeting]) .ear { transform: translateX(-12px); }
-.agent-tag:is([data-away], [data-greeting]) .smile { opacity: 1; }
-.agent-tag[data-greeting]:not([data-away]) .torso { transform: translate(-3px, -7px); }
+.greeting { animation: crew-wave 1.85s ease-in-out; }
 .task-light { opacity: .36; }
-.room-stage.is-dark .task-light { opacity: .9; }
-.room-stage .task-light[data-dim] { opacity: .08; }
-.display[data-dim] { opacity: .13; }
 .rack-lights { opacity: .68; }
 .rack-lights[data-busy] { opacity: 1; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .headband { transition: d .46s ease-in-out; }
-  .torso, .near-arm, .sleeve, .near-arm .hand, .far-arm, .palm, .face, .ear, .far-cup, .smile, .legs, .foot-shadow, .chair {
-    transition: transform .46s ease-in-out, opacity .34s ease;
-  }
-  .forearm { transition: width .46s ease-in-out; }
-  .chair { transition-timing-function: cubic-bezier(.2,.8,.4,1.25); }
-  .visor { animation: crew-blink var(--blink, 5s) infinite; }
-  .helmet { animation: crew-nod var(--rhythm, 3s) ease-in-out infinite alternate; }
-  .chatting .helmet { animation-duration: .76s; }
-  .chatting .near-arm .wrist { animation: gesture 1.9s ease-in-out infinite; }
-  .agent-tag:nth-child(even) .chatting .near-arm .wrist { animation-delay: -.95s; }
-  .working .wrist, .working .far-arm .hand { animation: crew-type 1.35s ease-in-out infinite; }
-  .working .far-arm .hand { animation-delay: -.32s; }
-  [data-bot="general"] .working .far-arm .hand { animation: mouse 4s ease-in-out infinite; }
-  [data-bot="x"] .working .far-arm .hand { animation: mouse 3s ease-in-out infinite; }
-
-  [data-bot="trading"] .working :is(.hand, .wrist) { animation-duration: 1.7s; }
-  .agent-tag:is([data-greeting], :not([data-action="work"])) .working :is(.hand, .wrist) { animation: none; }
-  .walking { animation: crew-step .24s ease-in-out infinite alternate; }
-  .walking .boot { animation: stride .24s infinite alternate; }
-  .walking .boot:first-child { animation-delay: -.24s; }
-  .wave { animation: crew-wave 1.85s ease-in-out; }
   .display, .task-light { transition: opacity .65s; }
   .code-input { animation: enter-code 4.64s steps(8) infinite; }
-  .display[data-dim] * { animation-play-state: paused; }
   .terminal-cursor { animation: blink .9s steps(2) infinite; }
   .feed { animation: scroll-feed 3s ease-in-out infinite; }
   .activity-line { animation: blink 2s ease-in-out infinite; }
@@ -344,24 +237,71 @@ html.dark .room-stage .server-tag .server-hud-name,
 
 @media (prefers-reduced-motion: reduce) {
   .room-stage .agent-tag { transition: none; }
+  .room-stage .agent-tag.is-selected .agent-hud-head { animation: none; }
   .room-studio .studio-caption { animation: none; }
 }
 
 @keyframes enter-code { from { stroke-dasharray: 0 40; } 80%, to { stroke-dasharray: 36 40; } }
 @keyframes blink { 40%, 64% { opacity: .18; } }
 @keyframes scroll-feed { 0%, 60% { transform: none; } 90%, 100% { transform: translateY(-14px); } }
-@keyframes crew-blink { 45%, 49% { transform: scaleY(1); } 47% { transform: scaleY(.1); } }
-@keyframes crew-nod { to { transform: translateY(1px) rotate(1.5deg); } }
-@keyframes crew-type { 12%, 40%, 79% { transform: rotate(-4deg) translateY(-.8px); } 22%, 52%, 90% { transform: none; } }
-@keyframes mouse { 44%, 69% { transform: translate(-5px, 3px); } 78% { transform: translate(1px, -2px); } }
-@keyframes gesture { 28%, 44% { transform: translateY(-4px) rotate(-16deg); } }
-@keyframes stride { to { transform: translateY(-6px); } }
-@keyframes crew-step {
-  from { transform: rotate(-2deg); }
-  to { transform: translateY(-3px) rotate(2deg); }
-}
 @keyframes crew-wave {
-  0%, 12%, 100% { transform: rotate(0); }
-  34%, 58%, 80% { transform: rotate(-72deg); }
-  46%, 69% { transform: rotate(-43deg); }
+  from, to { opacity: 0; }
+  15%, 85% { opacity: 1; }
+}
+
+@container (max-width: 600px) {
+  .room-stage .crew { --soften: blur(0); }
+}
+.room-stage .crew { filter: saturate(.72) contrast(.88) brightness(.93) var(--soften, blur(.24px)); }
+.room-stage.is-dark .crew { filter: saturate(.63) brightness(.65) contrast(.94) var(--soften, blur(.24px)); }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-bot="general"] { --beat: 1.68s; }
+  [data-bot="x"] { --beat: 1.23s; }
+  [data-bot="trading"] { --beat: 1.97s; }
+  .working .typing { animation: key-press var(--beat, 1.44s) ease-in-out infinite; }
+  .working .fingers { animation: curl var(--beat, 1.44s) ease-in-out infinite; }
+  .working .far, .working .far .fingers { animation-delay: calc(var(--beat, 1.44s) * -.17); }
+  .working .attentive { animation: glance 6s ease-in-out infinite; }
+  [data-bot="general"] .attentive { animation-delay: -2s; }
+  [data-bot="x"] .attentive { animation-delay: -3s; }
+  [data-bot="trading"] .attentive { animation-delay: -4s; }
+}
+@keyframes key-press {
+  0%, 25%, 54%, 100% { transform: rotate(-3.6deg); }
+  12%, 39%, 78% { transform: rotate(1deg); }
+}
+@keyframes curl {
+  0%, 25%, 54%, 100% { transform: rotate(-6deg); }
+  12%, 39%, 78% { transform: rotate(5deg); }
+}
+@keyframes glance {
+  0%, 48%, 100% { transform: rotate(0); }
+  64%, 80% { transform: rotate(4deg) translateY(1px); }
+}
+
+.room-stage [data-bot="site"] .crew { --tone: saturate(1.25) brightness(1.08); }
+.room-stage [data-bot="general"] .crew { --tone: saturate(1.38) brightness(1.07); }
+.room-stage [data-bot="x"] .crew { --tone: saturate(1.16) brightness(1.28); }
+.room-stage [data-bot]:not([data-bot="trading"]) .crew {
+  filter: var(--tone) brightness(var(--ambient, 1)) var(--soften, blur(.24px));
+}
+.room-stage.is-dark { --ambient: .84; }
+
+.neck { transform-origin: -5px -13px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-greeting] :is(.typing, .fingers, .attentive) { animation-play-state: paused; }
+  [data-greeting] .neck { animation: acknowledge 1.85s ease-in-out; }
+  [data-greeting] .elbow { animation: salute 1.85s ease-in-out; }
+}
+@keyframes acknowledge {
+  0%, 100% { transform: none; }
+  22%, 65% { transform: translateY(-3px) rotate(-8deg); }
+  45% { transform: translateY(1px) rotate(3deg); }
+}
+@keyframes salute {
+  0%, 100% { rotate: 0deg; }
+  28%, 57% { rotate: -55deg; }
+  42%, 71% { rotate: -36deg; }
 }

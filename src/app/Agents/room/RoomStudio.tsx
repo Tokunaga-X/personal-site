@@ -14,6 +14,7 @@ import { LanguageContext } from "../../store/LanguageContext";
 import { RACK_HITS, SEATS, VIEW } from "./layout";
 import Cast from "./Cast";
 import Office from "./Office";
+import WestLake from "./WestLake";
 import { useStagePaused } from "./useStagePaused";
 import "./room.css";
 
@@ -77,6 +78,7 @@ export default function RoomStudio() {
   const serverRefs = useRef(new Map<string, HTMLButtonElement>());
   const touchIds = useRef(new Set<string>());
   const stageRef = useRef<HTMLDivElement>(null);
+  const photoRef = useRef<HTMLImageElement>(null);
   const paused = useStagePaused(stageRef);
   const status = withOverride(idleStatus(), override);
 
@@ -139,6 +141,7 @@ export default function RoomStudio() {
       >
         <picture className="room-photo">
           <img
+            ref={photoRef}
             src={darkMode ? "/studio/room-dark.webp" : "/studio/room-light.webp"}
             srcSet={darkMode ? DARK_SET : LIGHT_SET}
             sizes={SIZES}
@@ -149,6 +152,7 @@ export default function RoomStudio() {
             loading="lazy"
           />
         </picture>
+        <WestLake photo={photoRef} dark={darkMode} paused={paused} />
         <Office selected={openServer?.id || ""} />
         <div className="studio-tags">
           {BOTS.map((bot) => {

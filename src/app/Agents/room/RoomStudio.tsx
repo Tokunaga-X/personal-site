@@ -1,4 +1,4 @@
-import { useContext, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import type { TranslationKey } from "../../constants/translations";
 import {
   AGENT_IDS,
@@ -16,6 +16,7 @@ import Cast from "./Cast";
 import Office from "./Office";
 import WestLake from "./WestLake";
 import { useStagePaused } from "./useStagePaused";
+import { useWindowBreak, type Pose } from "./windowBreak";
 import "./room.css";
 
 const LIGHT_SET = "/studio/room-light-1280.webp 1280w, /studio/room-light.webp 2560w";
@@ -65,6 +66,11 @@ function withOverride(base: Record<AgentId, AgentState>, override: Partial<Recor
     if (value) next[id] = value;
   });
   return next;
+}
+
+// Keep pose updates out of the lake canvas, server controls and room artwork.
+function MovingCrew({ paused, children }: { paused: boolean; children: (pose: Pose | null) => ReactNode }) {
+  return children(useWindowBreak(paused));
 }
 
 export default function RoomStudio() {
@@ -153,48 +159,53 @@ export default function RoomStudio() {
           />
         </picture>
         <WestLake photo={photoRef} dark={darkMode} paused={paused} />
-        <Office selected={openServer?.id || ""} />
+        <Office selected={openServer?.id || ""} dark={darkMode} />
         <div className="studio-tags">
-          {BOTS.map((bot) => {
-            const seat = SEATS[bot.id];
-            const state = override ? status[bot.id] : "working";
-            const name = bot.name[language];
-            const cx = seat.x + seat.w / 2;
-            const bottom = seat.y + seat.h;
-            return (
-              <button
-                key={bot.id}
-                type="button"
-                className={tagClass("agent-tag", bot.id)}
-                style={{
-                  left: pct(cx, VIEW.w),
-                  top: pct(bottom, VIEW.h),
-                  width: pct(seat.w, VIEW.w),
-                  height: pct(seat.h, VIEW.h),
-                }}
-                data-side={cx > VIEW.w * 0.62 ? "east" : "west"}
-                data-state={state}
-                data-bot={bot.id}
-                data-active={openId === bot.id || undefined}
-                aria-pressed={openId === bot.id}
-                data-greeting={waving.includes(bot.id) || undefined}
-                onAnimationEnd={event => {
-                  if (event.animationName === "crew-wave") setWaving(ids => ids.filter(id => id !== bot.id));
-                }}
-                aria-label={`${name}, ${t(STATE_KEY[state])}`}
-                onPointerDown={markPointer(bot.id)}
-                onClick={() => toggle(bot.id)}
-              >
-                <Cast id={bot.id} state={state} dark={darkMode} wave={waving.includes(bot.id)} />
-                <span className="agent-hud" aria-hidden="true">
-                  <span className="agent-hud-head">
-                    <span className="agent-hud-dot" />
-                    <span className="agent-tag-name">{name}</span>
+          <MovingCrew paused={paused || !!override}>
+            {outing => BOTS.map((bot) => {
+              const pose = outing?.id === bot.id ? outing : undefined;
+              const seat = pose ?? SEATS[bot.id];
+              const scale = pose?.scale ?? 1;
+              const state = override ? status[bot.id] : "working";
+              const name = bot.name[language];
+              const cx = seat.x;
+              const bottom = seat.y + 90*scale;
+              return (
+                <button
+                  key={bot.id}
+                  type="button"
+                  className={tagClass("agent-tag", bot.id)}
+                  style={{
+                    left: pct(cx, VIEW.w),
+                    top: pct(bottom, VIEW.h),
+                    width: pct(96*scale, VIEW.w),
+                    height: pct(182*scale, VIEW.h),
+                    zIndex: pose ? (bottom < 360 ? 0 : 2) : undefined,
+                  }}
+                  data-side={cx > VIEW.w * 0.62 ? "east" : "west"}
+                  data-state={state}
+                  data-bot={bot.id}
+                  data-active={openId === bot.id || undefined}
+                  aria-pressed={openId === bot.id}
+                  data-greeting={waving.includes(bot.id) || undefined}
+                  onAnimationEnd={event => {
+                    if (event.animationName === "crew-wave") setWaving(ids => ids.filter(id => id !== bot.id));
+                  }}
+                  aria-label={`${name}, ${t(STATE_KEY[state])}`}
+                  onPointerDown={markPointer(bot.id)}
+                  onClick={() => toggle(bot.id)}
+                >
+                  <Cast id={bot.id} state={state} pose={pose} wave={waving.includes(bot.id)} />
+                  <span className="agent-hud" aria-hidden="true">
+                    <span className="agent-hud-head">
+                      <span className="agent-hud-dot" />
+                      <span className="agent-tag-name">{name}</span>
+                    </span>
                   </span>
-                </span>
-              </button>
-            );
-          })}
+                </button>
+              );
+            })}
+          </MovingCrew>
           {SERVERS.map((server) => {
             const rack = RACK_HITS[server.id];
             return (

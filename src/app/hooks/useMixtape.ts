@@ -3,12 +3,11 @@ import { mixtape, type MixtapeTrack } from "../data/mixtape";
 
 /**
  * Playlist playback.
- * Try to play as soon as the page loads. If the browser blocks that,
- * the first pointer, key, touch, scroll, or wheel starts it.
+ * Request audio only on the first interaction.
  * Only an explicit pause is remembered, under a new key. The old mute
  * flag from the single-track player is cleared and ignored.
  *
- * Level is audio.volume, held at 0.35 so a track never starts at full
+ * Level is audio.volume, held at 0.12 so a track never starts at full
  * scale. The same value is applied on autoplay and on every track
  * change. Tracks should already be near -18 LUFS; iOS ignores this
  * property and uses the system volume.
@@ -16,7 +15,7 @@ import { mixtape, type MixtapeTrack } from "../data/mixtape";
 
 const LEGACY_MUTE_KEY = "portfolio_music_muted";
 const STORAGE_KEY = "portfolio_mixtape_paused";
-const TARGET = 0.35;
+const TARGET = 0.12;
 
 function readPaused() {
   try {
@@ -66,9 +65,9 @@ export function useMixtape() {
     let fromGesture = false;
 
     const audio = document.createElement("audio");
-    audio.preload = "auto";
+    audio.preload = "none";
     audio.hidden = true;
-    audio.loop = false;
+    audio.loop = list.length === 1;
     audio.setAttribute("playsinline", "");
     document.body.appendChild(audio);
 
@@ -93,7 +92,6 @@ export function useMixtape() {
       audio.volume = TARGET;
     };
 
-    assignSrc(list[0].src);
     applyLevel();
 
     const disarm = () => {
@@ -215,10 +213,7 @@ export function useMixtape() {
       next: () => load(indexRef.current + 1),
     };
 
-    if (wantPlay.current) {
-      armGesture();
-      void start();
-    }
+    if (wantPlay.current) armGesture();
 
     return () => {
       alive = false;
@@ -238,6 +233,7 @@ export function useMixtape() {
 
   return {
     track,
+    canSkip: tracks.length > 1,
     playing,
     toggle: () => commands.current.toggle(),
     prev: () => commands.current.prev(),

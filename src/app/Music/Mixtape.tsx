@@ -6,7 +6,7 @@ const CLOSE_MS = 280;
 
 export default function Mixtape() {
   const { language, t } = useContext(LanguageContext);
-  const { track, playing, toggle, prev, next } = useMixtape();
+  const { track, canSkip, playing, toggle, prev, next } = useMixtape();
   const rootRef = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<number | null>(null);
   const pointerKind = useRef("mouse");
@@ -98,6 +98,7 @@ export default function Mixtape() {
       ref={rootRef}
       className={["mixtape", open && "is-open", playing && "is-playing"].filter(Boolean).join(" ")}
       data-mixtape
+      data-single={canSkip ? undefined : true}
       role="region"
       aria-label={label}
       onPointerEnter={onEnter}
@@ -137,15 +138,17 @@ export default function Mixtape() {
         </button>
 
         <div className="mixtape-controls" id="mixtape-controls" aria-hidden={open ? undefined : true}>
-          <button
-            type="button"
-            className="mixtape-btn"
-            aria-label={t("musicPrev")}
-            tabIndex={open ? 0 : -1}
-            onClick={prev}
-          >
-            <PrevIcon />
-          </button>
+          {canSkip && (
+            <button
+              type="button"
+              className="mixtape-btn"
+              aria-label={t("musicPrev")}
+              tabIndex={open ? 0 : -1}
+              onClick={prev}
+            >
+              <PrevIcon />
+            </button>
+          )}
           <button
             type="button"
             className="mixtape-btn"
@@ -155,15 +158,17 @@ export default function Mixtape() {
           >
             {playing ? <PauseIcon /> : <PlayIcon />}
           </button>
-          <button
-            type="button"
-            className="mixtape-btn"
-            aria-label={t("musicNext")}
-            tabIndex={open ? 0 : -1}
-            onClick={next}
-          >
-            <NextIcon />
-          </button>
+          {canSkip && (
+            <button
+              type="button"
+              className="mixtape-btn"
+              aria-label={t("musicNext")}
+              tabIndex={open ? 0 : -1}
+              onClick={next}
+            >
+              <NextIcon />
+            </button>
+          )}
         </div>
       </div>
 

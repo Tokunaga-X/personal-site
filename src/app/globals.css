@@ -1520,6 +1520,10 @@ html.dark .rank-poster img {
 
 /* One hit target for the grown record, the gap, and the buttons.
    Closed, only the record accepts pointers, so the page stays clickable. */
+.mixtape[data-single] {
+  --controls: var(--btn);
+}
+
 .mixtape-stage {
   position: absolute;
   right: 0;

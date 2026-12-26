@@ -33,9 +33,9 @@ export const translations = {
     bioHeading: "Bio",
     aboutDescription: "Full-stack / Security Engineer",
     aboutMe1:
-      "I'm a full-stack engineer based in Hangzhou. I've worked on insurance systems and blockchain products. I can take a feature from UI and API development through deployment and ongoing production support.",
+      "I'm based in Hangzhou and have a background in information security. I've worked on insurance systems and blockchain products across frontend and backend development, deployment, and operations.",
     aboutMe2:
-      "My background in information security shapes how I design APIs. I define which records each user can access and what they can do with them. I'm particularly interested in applying the same principles to AI agents, such as letting an agent review an order while requiring separate approval to issue a refund.",
+      "As AI takes on a larger role in business operations, I see security as a field with strong long-term potential. My current research focuses on network security and AI agent security.",
 
     stackKicker: "Stack",
     stackTitle: "Tech stack",
@@ -124,9 +124,9 @@ export const translations = {
     bioHeading: "关于",
     aboutDescription: "全栈/安全engineer",
     aboutMe1:
-      "我在杭州从事全栈开发，曾参与保险业务系统和区块链产品的研发。从前端交互到后端服务，我能独立完成业务功能的开发，并负责部署和上线后的运维。",
+      "我本科主修信息安全，目前在杭州工作。曾参与保险业务系统和区块链产品的研发，负责前后端开发、部署与运维。",
     aboutMe2:
-      "我本科主修信息安全。设计接口时，我会明确不同角色的数据访问范围和操作权限。近期我尤其关注 AI Agent 如何安全地调用业务系统。例如，智能体可以自主查询订单，但发起退款需要单独授权。",
+      "随着 AI 应用日益普及，我看好安全领域的长期发展。目前，我正深入研究网络安全与 AI Agent 安全。",
 
     stackKicker: "技术栈",
     stackTitle: "技术栈",

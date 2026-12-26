@@ -24,6 +24,7 @@ export default function About() {
             <p>{t("aboutDescription")}</p>
             <p>{t("aboutMe1")}</p>
             <p>{t("aboutMe2")}</p>
+            <p>{t("aboutMe3")}</p>
           </div>
         </div>
       </section>

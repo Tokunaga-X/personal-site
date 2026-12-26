@@ -7,19 +7,21 @@ import Header from "./Header/page";
 import Home from "./Home/page";
 import Mixtape from "./Music/Mixtape";
 import Rankings from "./Rankings/page";
+import PosterReel from "./Rankings/PosterReel";
 import Stack from "./Stack/page";
-import { useHeroScene } from "./hooks/useHeroScene";
+import { useScrollScenes } from "./hooks/useScrollScenes";
 import { useReveal } from "./hooks/useReveal";
 import { LanguageContext } from "./store/LanguageContext";
+import "./scroll-scenes.css";
 
 export default function Page() {
   const { language, t } = useContext(LanguageContext);
   useReveal(language);
-  useHeroScene();
+  useScrollScenes();
 
   return (
     <>
-      <a className="skip-link" href="#manifesto">
+      <a className="skip-link" href="#bio">
         {t("skip")}
       </a>
       <Header />
@@ -28,6 +30,7 @@ export default function Page() {
         <About />
         <Stack />
         <Agents />
+        <PosterReel />
         <Rankings />
         <Contact />
       </main>

@@ -33,9 +33,9 @@ export const translations = {
     bioHeading: "Bio",
     aboutDescription: "Full-stack / Security Engineer",
     aboutMe1:
-      "I write code in Hangzhou. I've worked on insurance systems and blockchain products. For fun, I'll happily spend a whole weekend turning five clicks into one keyboard shortcut.",
+      "I'm a full-stack engineer based in Hangzhou. I've worked on insurance systems and blockchain products. I can take a feature from UI and API development through deployment and ongoing production support.",
     aboutMe2:
-      "I studied information security, so once I get something working, I like to see how I can break it. Lately I've been tinkering with AI agents. If I ask one to read my email, can the sender give it orders too?",
+      "My background in information security shapes how I design APIs. I define which records each user can access and what they can do with them. I'm particularly interested in applying the same principles to AI agents, such as letting an agent review an order while requiring separate approval to issue a refund.",
 
     stackKicker: "Stack",
     stackTitle: "Tech stack",
@@ -124,9 +124,9 @@ export const translations = {
     bioHeading: "关于",
     aboutDescription: "全栈/安全engineer",
     aboutMe1:
-      "我在杭州写代码，做过保险系统，也做过区块链产品。平时喜欢给自己写点小工具。花一整个周末，把每天要点五下鼠标的事变成一个快捷键，我觉得挺值。",
+      "我在杭州从事全栈开发，曾参与保险业务系统和区块链产品的研发。从前端交互到后端服务，我能独立完成业务功能的开发，并负责部署和上线后的运维。",
     aboutMe2:
-      "可能是学信息安全落下的毛病，东西一跑起来，我就想试试怎么把它玩坏。最近折腾 AI Agent 的时候也在想，要是我让它帮我读邮件，那发邮件的人能不能也指挥它？",
+      "我本科主修信息安全。设计接口时，我会明确不同角色的数据访问范围和操作权限。近期我尤其关注 AI Agent 如何安全地调用业务系统。例如，智能体可以自主查询订单，但发起退款需要单独授权。",
 
     stackKicker: "技术栈",
     stackTitle: "技术栈",

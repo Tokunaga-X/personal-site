@@ -22,7 +22,11 @@ export const translations = {
     heroNote: "Currently based in Hangzhou, China.",
     meet: "Meet Yuchao",
 
-    manifesto: "The AI era needs unbounded slash/ engineers.",
+    manifestoEra: "The AI era",
+    manifestoNeed: "needs ",
+    manifestoFree: "unbounded",
+    manifestoSlash: "slash",
+    manifestoRole: "engineers.",
     slashTip: "Slash: more than one career or identity, joined with /.",
     slashTipAria: "What slash means",
 
@@ -109,7 +113,11 @@ export const translations = {
     heroNote: "目前在杭州工作生活 📍",
     meet: "了解我！",
 
-    manifesto: "AI时代。需要不受限的斜杠/工程师",
+    manifestoEra: "AI 时代。",
+    manifestoNeed: "需要",
+    manifestoFree: "不受限的",
+    manifestoSlash: "斜杠",
+    manifestoRole: "工程师",
     slashTip: "斜杠：一个人不止一个身份，几件事用 / 连着。",
     slashTipAria: "斜杠是什么",
 

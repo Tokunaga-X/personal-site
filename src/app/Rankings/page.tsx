@@ -131,7 +131,7 @@ export default function Rankings() {
     <section className="flow rankings" id="rankings" aria-labelledby="rank-title">
       <div className="rank-section-head" data-reveal>
         <h2 className="section-title" id="rank-title">
-          {t("rankTitle")}
+          {t("rankings")}
         </h2>
         <button
           type="button"

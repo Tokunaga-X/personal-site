@@ -85,38 +85,50 @@ export default function Home() {
   }, []);
 
   return (
-    <section className="hero-scene" id="hero" data-light={lakeLight(now)} aria-label={t("city")}>
-      <div className="hero-media">
-        <div className="hero-parallax">
-        <picture>
-          <source
-            media="(max-width: 700px)"
-            srcSet="/hero/west-lake-illustration-mobile.avif"
-            type="image/avif"
-          />
-          <source
-            media="(max-width: 700px)"
-            srcSet="/hero/west-lake-illustration-mobile.webp"
-            type="image/webp"
-          />
-          <source srcSet="/hero/west-lake-illustration.avif" type="image/avif" />
-          <source srcSet="/hero/west-lake-illustration.webp" type="image/webp" />
-          <img src="/hero/west-lake-illustration.webp" alt={t("heroAlt")} />
-        </picture>
+    <section className="hero-track" id="hero" aria-label={t("city")}>
+      <div className="hero-scene" data-light={lakeLight(now)}>
+        <div className="lake-signature" aria-hidden="true">
+          <svg viewBox="0 0 1440 880" preserveAspectRatio="none" fill="none" stroke="currentColor">
+            {Array.from({ length: 26 }, (_, i) => (
+              <path key={i} transform={`translate(0 ${i * 13})`}
+                d={`M-60 260 C270 ${-180 + i * 10} 420 620 850 240 S1270 30 1510 180`} />
+            ))}
+          </svg>
+          <span className="given-name">Yuchao</span>
+          <em className="family-name">Xu</em>
         </div>
-        <div className="hero-time" aria-hidden="true" />
-      </div>
-      <div className="hero-shade" aria-hidden="true" />
-      <HangzhouClock now={now} />
-      <div className="hero-foot">
-        <p className="hero-note">{t("heroNote")}</p>
-        <a className="hero-meet" href="#manifesto">
-          {t("meet")}
-          <span className="hero-cue" aria-hidden="true">
-            ↓
-          </span>
-        </a>
-        <span aria-hidden="true" />
+        <div className="hero-media">
+          <div className="hero-parallax">
+            <picture>
+              <source
+                media="(max-width: 700px)"
+                srcSet="/hero/west-lake-illustration-mobile.avif"
+                type="image/avif"
+              />
+              <source
+                media="(max-width: 700px)"
+                srcSet="/hero/west-lake-illustration-mobile.webp"
+                type="image/webp"
+              />
+              <source srcSet="/hero/west-lake-illustration.avif" type="image/avif" />
+              <source srcSet="/hero/west-lake-illustration.webp" type="image/webp" />
+              <img src="/hero/west-lake-illustration.webp" alt={t("heroAlt")} />
+            </picture>
+          </div>
+          <div className="hero-time" aria-hidden="true" />
+          <div className="hero-shade" aria-hidden="true" />
+        </div>
+        <HangzhouClock now={now} />
+        <div className="hero-foot">
+          <p className="hero-note">{t("heroNote")}</p>
+          <a className="hero-meet" href="#bio">
+            {t("meet")}
+            <span className="hero-cue" aria-hidden="true">
+              ↓
+            </span>
+          </a>
+          <span aria-hidden="true" />
+        </div>
       </div>
     </section>
   );

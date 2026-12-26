@@ -31,11 +31,11 @@ export const translations = {
     slashTipAria: "What slash means",
 
     bioHeading: "Bio",
-    aboutDescription: "A full-stack developer based in Hangzhou, China.",
+    aboutDescription: "Full-stack / Security Engineer",
     aboutMe1:
-      "Front end, back end, deployment, ops: I've been doing all of it for years. I've built business systems in insurance and products in blockchain. I studied information security, and I'm still digging into network security and what it takes to keep AI agents safe.",
+      "I write code in Hangzhou. I've worked on insurance systems and blockchain products. For fun, I'll happily spend a whole weekend turning five clicks into one keyboard shortcut.",
     aboutMe2:
-      "AI has made crossing fields cheap. One person can go from the page to the server, then turn around and check that it's secure. So I'm in no hurry to pick one label. Being a slash isn't spreading thin. It's the room this era gives you.",
+      "I studied information security, so once I get something working, I like to see how I can break it. Lately I've been tinkering with AI agents. If I ask one to read my email, can the sender give it orders too?",
 
     stackKicker: "Stack",
     stackTitle: "Tech stack",
@@ -122,11 +122,11 @@ export const translations = {
     slashTipAria: "斜杠是什么",
 
     bioHeading: "关于",
-    aboutDescription: "全栈开发者，目前在杭州工作 📍",
+    aboutDescription: "全栈/安全engineer",
     aboutMe1:
-      "前端、后端、部署和运维，这些年我都在做。做过保险行业的业务系统，也做过区块链产品。本科学的是信息安全，现在还在琢磨网络安全，还有 AI Agent 怎样才算安全。",
+      "我在杭州写代码，做过保险系统，也做过区块链产品。平时喜欢给自己写点小工具。花一整个周末，把每天要点五下鼠标的事变成一个快捷键，我觉得挺值。",
     aboutMe2:
-      "AI 让跨领域这件事变便宜了：一个人可以从页面做到服务器，再回头看看它安不安全。所以我不急着只给自己贴一个标签。斜杠不是贪多，是这个时代给的余地。",
+      "可能是学信息安全落下的毛病，东西一跑起来，我就想试试怎么把它玩坏。最近折腾 AI Agent 的时候也在想，要是我让它帮我读邮件，那发邮件的人能不能也指挥它？",
 
     stackKicker: "技术栈",
     stackTitle: "技术栈",

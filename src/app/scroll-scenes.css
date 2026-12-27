@@ -60,7 +60,7 @@
   }
 }
 
-/* The final two edges coincide. Hide the last antialiased pixel before release. */
+/* The final two edges coincide. Hide the last antialiased pixel. */
 @keyframes close-lake {
   0% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
   60% { clip-path: polygon(65% 0, 84% 0, 63% 100%, 44% 100%); }
@@ -276,7 +276,7 @@
 #agents.flow, #stack.flow { border-top: none; }
 #agents .section-lead { margin: 0 auto 2em; text-align: center; text-wrap: balance; }
 
-/* Once the room stays at full scale, keep the rightmost label inside it. */
+/* Keep the rightmost label inside the room. */
 #agents .server-tag:last-child .server-hud {
   translate: min(0px, 10cqw - 50%) 0;
 }
@@ -360,7 +360,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* One full path per cycle, independent of the one-time title reveal. */
+  /* One full path per cycle, independent of the title's scroll timeline. */
   .signal-lines { animation: send-signal 5s linear infinite; }
 
   .manifesto-line { animation-name: assemble-line; }
@@ -409,21 +409,6 @@
 @keyframes send-signal {
   from { --signal-flow: 0; }
   to { --signal-flow: -100; }
-}
-
-/* Retire only scroll-driven layers. The clock, room and music controls
-   keep their own animations when the reader returns. */
-.hero-track[data-released] { height: auto; }
-.hero-track[data-released] .hero-scene { position: relative; }
-.hero-track[data-scroll-complete] .lake-signature { display: none; }
-.hero-track[data-scroll-complete] :is(.hero-media, .hero-parallax, .hero-clock),
-.manifesto[data-scroll-complete] .manifesto-head::before,
-.manifesto[data-scroll-complete] .manifesto-line,
-.agents-intro[data-scroll-complete] #agents-title,
-.poster-reel[data-scroll-complete] :is(.reel-title > *, .reel-covers img),
-.bio-portrait[data-scroll-complete], .room-studio[data-scroll-complete],
-.stack-list > li[data-scroll-complete], .rank-card > .rank-list > li[data-scroll-complete] {
-  animation: none;
 }
 
 @keyframes reel-left {

@@ -282,7 +282,7 @@ html.dark .room-stage .server-tag .server-hud-name,
 }
 @keyframes glance {
   0%, 48%, 100% { transform: rotate(0); }
-  64%, 80% { transform: rotate(4deg) translateY(1px); }
+  64%, 80% { transform: rotate(calc(4deg * var(--at-desk))) translateY(calc(1px * var(--at-desk))); }
 }
 
 .room-stage [data-bot="site"] .crew { --tone: saturate(1.25) brightness(1.08); }

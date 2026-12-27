@@ -1,27 +1,22 @@
 import type { AgentId, AgentState } from "../../data/agents";
-import { memo } from "react";
+import { memo, type CSSProperties } from "react";
 import { SEATS } from "./layout";
-import { Legs, TurningHead, WalkingArm } from "./Lookout";
-import type { Pose } from "./windowBreak";
+import { Legs, WalkingArm } from "./Lookout";
+import TurningHead from "./TurningHead";
+import { seatedYaw, type Pose } from "./windowBreak";
 
-
-// The lower atlas row provides the heads only. Arms pivot in desk coordinates.
-const sprites = {
-  site: { head: 183, chin: 807, base: "#ebad61", light: "#fff1cf", shade: "#725948",
-    edge: "M40 766L175 808Q194 811 212 805L316 762" },
-  general: { head: 540, chin: 794, base: "#c2f3e7", light: "#fffaf1", shade: "#708986",
-    edge: "M410 753Q548 838 668 746" },
-  x: { head: 915, chin: 803, base: "#656a89", light: "#c7d6f6", shade: "#171926",
-    edge: "M785 742Q916 860 1043 741" },
-  trading: { head: 1290, chin: 790, base: "#444352", light: "#706975", shade: "#242334",
-    edge: "M1151 745L1225 750Q1300 821 1408 765" },
+const suits = {
+  site: { base: "#ebad61", light: "#fff1cf", shade: "#725948" },
+  general: { base: "#c2f3e7", light: "#fffaf1", shade: "#708986" },
+  x: { base: "#656a89", light: "#c7d6f6", shade: "#171926" },
+  trading: { base: "#444352", light: "#706975", shade: "#242334" },
 };
 
 // The far arm passes behind the torso. Keep each palm tied to its own cuff,
 // and rotate the digits at the knuckles independently of the elbow.
 function Hand({ id, near }: { id: AgentId; near: boolean }) {
   const human = id === "trading";
-  const line = human ? "#985136" : sprites[id].shade;
+  const line = human ? "#985136" : suits[id].shade;
   const spacing = human ? 2.65 : 3.3;
   const digits = human ? [5.2, 6.5, 6, 4.5] : [5.6, 6.6, 5.2];
   return (
@@ -39,14 +34,14 @@ function Hand({ id, near }: { id: AgentId; near: boolean }) {
         })}
       </g>
       {!near && <path d="M-2 2Q0 6 5 5Q8 4 5 2L2 1" />}
-      <path d="M-1-3Q1-4.6 4-4.3" fill="none" stroke={human ? "#ffe1bf" : sprites[id].light}
+      <path d="M-1-3Q1-4.6 4-4.3" fill="none" stroke={human ? "#ffe1bf" : suits[id].light}
         opacity=".74" strokeLinecap="round" strokeWidth="1.2" />
     </g>
   );
 }
 
 function Arm({ id, near }: { id: AgentId; near: boolean }) {
-  const suit = sprites[id];
+  const suit = suits[id];
   const band = id === "general" ? "#15997b" : id === "x" ? "#a5aac1" : suit.shade;
   return (
     <g transform={near ? "translate(7 13)" : "translate(11 -4)"}
@@ -77,12 +72,7 @@ function Character({ id, pose }: { id: AgentId; pose?: Pose }) {
   // Fold the typing arms all the way down before handing off to the stride.
   const free = Math.max(0, (release - .84) / .16);
   const turn = pose?.rise ?? 0;
-  const look = pose?.look ?? 1.12;
-  const facing = Math.cos(look);
-  const mirror = Math.sin(look) < 0 ? -1 : 1;
-  const back = turn * Math.min(1, Math.max(0, (.17-facing)*3.7));
-  const frontal = turn * Math.min(1, Math.max(0, (facing-.65)*4));
-  const s = sprites[id];
+  const s = suits[id];
   const human = id === "trading";
   return (
     <g>
@@ -97,12 +87,6 @@ function Character({ id, pose }: { id: AgentId; pose?: Pose }) {
           <stop offset=".52" stopColor={human ? "#fab283" : id === "x" ? "#8589a1" : s.base} />
           <stop offset="1" stopColor={human ? "#d8875c" : s.shade} />
         </linearGradient>
-        <clipPath id={`chin-${id}`}>
-          <path d={`${s.edge} V525 H${s.head - 140} Z`} />
-        </clipPath>
-        {human && <clipPath id="portrait-chin">
-          <path d="M1180 0H1450V195L1395 197Q1325 258 1257 198L1180 193Z" />
-        </clipPath>}
       </defs>
       <Legs id={id} pose={pose} />
       <ellipse opacity={.35*(1-release)} cx="34" cy="1" rx="21" ry="4" transform="rotate(22 34 1)" fill="#151428" />
@@ -117,17 +101,9 @@ function Character({ id, pose }: { id: AgentId; pose?: Pose }) {
         <path d="M-20-11Q-5 1 12-11L11 1Q-5 14-20 1Z" opacity={turn*-Math.cos(pose.yaw)}
           fill={human ? "#312e39" : s.shade} stroke={s.light} strokeWidth=".6" />}
       <g transform={`rotate(${pose?.tilt ?? 0} -5 -13)`}>
-        {(back > 0 || (!human && frontal > 0)) && <TurningHead id={id} look={look} />}
-        <g className="neck" opacity={human ? 1-back : 1-back-frontal}>
-          <g className="attentive">
-            <g transform={`translate(-5 -13) scale(${.266*mirror} .29) translate(${-s.head} ${-s.chin})`}
-              clipPath={`url(#chin-${id})`}>
-              <image href="/studio/room/cast.webp" width="1536" height="1024" />
-            </g>
-            {human && frontal > 0 && <g transform="translate(-5 -13) scale(.27 .31) translate(-1320 -225)"
-              clipPath="url(#portrait-chin)" opacity={frontal}>
-              <image href="/studio/room/cast.webp" width="1536" height="1024" />
-            </g>}
+        <g className="neck">
+          <g className="attentive" style={{ "--at-desk": 1-release } as CSSProperties}>
+            <TurningHead id={id} look={pose?.look ?? seatedYaw} />
           </g>
         </g>
       </g>

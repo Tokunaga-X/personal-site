@@ -60,18 +60,23 @@ function route(id: AgentId) {
     const t = (length - a.d) / (b.d - a.d);
     return { x: lerp(a.x,b.x,t), y: lerp(a.y,b.y,t) };
   }
-  return { sample, steps, duration: (steps+1)*.265 };
+  // Take the tangent over two steps either side of each bend.
+  const span = 2 / steps;
+  const direction = (f: number) => heading(sample(f-span), sample(f+span));
+  // The desk is the reference plane. Match the static cast at both ends.
+  const depth = start.y - sample(1).y;
+  const scaleAt = (y: number) => 1-.12*smooth((start.y-y)/depth);
+  return { sample, direction, scaleAt, steps, duration: (steps+1)*.29 };
 }
 
 const routes = { trading: route("trading"), site: route("site"), general: route("general"), x: route("x") };
-const riseTime = 1.65;
+const riseTime = 2.08;
 const pauseTime = 5.4;
-const seatedYaw = 1.12;
+export const seatedYaw = .72;
 export const duration = (id: AgentId) => 2*(routes[id].duration + riseTime) + pauseTime;
 
 export function windowPose(id: AgentId, time: number): Pose {
-  const { sample, steps, duration: walkTime } = routes[id];
-  const seat = SEATS[id];
+  const { sample, direction, scaleAt, steps, duration: walkTime } = routes[id];
   const left = duration(id)-time;
   const local = Math.min(time,left);
   const returning = left < time;
@@ -85,20 +90,28 @@ export function windowPose(id: AgentId, time: number): Pose {
   const progress = (beat < 1 ? beat*beat/2 : beat > steps ?
     steps - (steps+1-beat)**2/2 : beat-.5) / steps;
   const p = sample(progress);
-  const scale = 1-.12*smooth((sample(.35).y-p.y)/(sample(.35).y-sample(1).y));
-  const direction = (t: number) => heading(sample(t-.042),sample(t+.042)) + (returning ? Math.PI : 0);
+  const scale = scaleAt(p.y);
   const atLake = local-riseTime-walkTime;
-  const watch = smooth((atLake+.19)/.87);
-  const pivot = smooth((local-1.06)/.77);
-  const yawAt = (t: number) => turn(turn(seatedYaw,direction(t),pivot),Math.PI,watch);
+  const watch = smooth((atLake+.3)/.95);
+  // The return starts with a deliberate pivot, before the first stride.
+  // Lead is measured in real time, even though the path runs in reverse.
+  const yawAt = (t: number, offset = 0) => {
+    const pivot = smooth((local+offset-.96)/1.12);
+    const lake = returning ? smooth((atLake+offset)/1.36) : smooth((atLake+offset+.38)/.94);
+    const travel = direction(t) + (returning ? Math.PI : 0);
+    return turn(turn(seatedYaw,travel,pivot),Math.PI,lake);
+  };
   const yaw = yawAt(progress);
+  const anticipation = returning ? -.21 : .21;
+  const ahead = yawAt(clamp(progress+anticipation/walkTime),anticipation);
+  const lead = Math.atan2(Math.sin(ahead-yaw),Math.cos(ahead-yaw));
   const strength = smooth(beat)*smooth(steps+1-beat);
   const swing = Math.cos(beat*Math.PI)*strength;
-  const sway = swing*1.65;
+  const sway = swing*1.4;
   const lift = Math.sin(beat*Math.PI)**2*strength;
   const breath = watch*Math.sin((time-riseTime-walkTime)*2.2);
   const x = p.x + 12 - 22*pull + 10*rise + 4*Math.sin(Math.PI*rise) + sway*Math.cos(yaw);
-  const y = p.y - 84 + 15*pull - 20*rise + 89*(1-scale) - 2.5*lift + breath;
+  const y = p.y - 84 + 15*pull - 20*rise + 89*(1-scale) - 1.65*lift + breath;
   const feet = [-1,1].map((side,i) => {
     // Each shoe remains fixed in world space while the other takes its step.
     const step = Math.floor((beat-i)/2)*2+i;
@@ -106,21 +119,26 @@ export function windowPose(id: AgentId, time: number): Pose {
     const from = Math.max(0,step-1)/steps, to = Math.min(steps,step+1)/steps;
     const t = lerp(from,to,smooth(u));
     const foot = sample(t);
-    const angle = yawAt(t);
-    const height = Math.sin(Math.PI*u)*8;
+    // Shift weight from shoe to shoe during the two stationary turns.
+    const pivot = returning ? (atLake > 0 ? atLake/1.36 : (riseTime-local)/1.12) : 0;
+    const weight = Math.sin(Math.PI*clamp(pivot));
+    const angle = yawAt(t,side*.17*weight);
+    const height = Math.sin(Math.PI*u)*8 + 5*weight*Math.max(0,side*Math.cos(Math.PI*pivot));
     return {
       x: (foot.x-x)/scale + side*11*Math.cos(angle),
       y: (foot.y-y)/scale - side*7*Math.sin(angle) - height - 6,
     };
   });
-  const gaze = watch * Math.sin(Math.PI*2*(time-riseTime-walkTime)/pauseTime);
-  return { id,x,y,scale,chair,rise,hands,yaw,feet,swing,
-    look: yaw + gaze*.4,
-    tilt: (1-rise)*pull*5 + swing*2 + gaze*4 - watch*3 };
+  const gaze = watch * Math.sin(Math.PI*2*(time-riseTime-walkTime)/pauseTime)
+    * (returning ? smooth((atLake-1.35)/.85) : 1);
+  return { id,x,y,scale,chair,rise,hands,yaw,feet,swing: returning ? -swing : swing,
+    look: yaw + .72*Math.tanh(lead/.72) + gaze*.46,
+    tilt: (1-rise)*pull*5 + swing*.85 + gaze*2.4 - watch*2 + lead*3 };
 }
 
 const order: AgentId[] = ["trading", "site", "general", "x"];
-const rests = [12, 16, 11, 15];
+// Seconds at the desks between one return and the next departure.
+const rests = [24, 32, 22, 30];
 
 export function useWindowBreak(paused: boolean) {
   const [pose,setPose] = useState<Pose | null>(null);

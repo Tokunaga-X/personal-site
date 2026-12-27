@@ -66,11 +66,6 @@ function easeWheel() {
   };
 }
 
-const SCENES = [
-  ".manifesto", ".agents-intro", ".poster-reel", ".bio-portrait", ".room-studio",
-  ".stack-list > li", ".rank-card > .rank-list > li", "[data-reveal]",
-].join(", ");
-
 export function useScrollScenes() {
   useEffect(() => {
     const hero = document.getElementById("hero");
@@ -79,46 +74,16 @@ export function useScrollScenes() {
     const stopWheel = easeWheel();
     const native = CSS.supports("animation-timeline: view()");
     const chapters = Array.from(document.querySelectorAll<HTMLElement>(".manifesto, .agents-intro, .poster-reel"));
-    const pending = new Set(document.querySelectorAll<HTMLElement>(SCENES));
-    let previousY = window.scrollY;
-    let highWater = previousY;
     const unsubscribe = subscribePageScroll(({ y, heroHeight, viewport }) => {
-      if (y > 8) stage.classList.add("is-cue-done");
-      // On the first reversal after reaching new content, settle everything
-      // already passed, including sections skipped by an anchor link.
-      if (y < previousY && previousY === highWater) {
-        const reached = Array.from(pending).filter(el =>
-          el.getBoundingClientRect().top < viewport + previousY - y
-        );
-        for (const el of reached) {
-          if (el.hasAttribute("data-reveal")) el.dataset.revealed = "true";
-          else el.dataset.scrollComplete = "true";
-          pending.delete(el);
-        }
-
-        hero.dataset.scrollComplete = "true";
-      }
-      // Only collapse the extra scroll distance once the full lake is in
-      // view. Until then all reading positions and anchor offsets stay put.
-      if (hero.dataset.scrollComplete && !hero.dataset.released) {
-        const travel = heroHeight - stage.offsetHeight;
-        if (y <= travel + 1) {
-          hero.dataset.released = "true";
-          highWater = Math.max(0, highWater - travel);
-          window.scrollTo({ top: 0, behavior: "instant" });
-          y = 0;
-        }
-      }
-      highWater = Math.max(highWater, y);
-      previousY = y;
+      stage.classList.toggle("is-cue-done", y > 8);
       if (native) return;
       // Older browsers scrub the same paused keyframes via a negative delay.
       const boxes = chapters.map(chapter => chapter.getBoundingClientRect());
       const travel = heroHeight - stage.offsetHeight;
       if (travel > 0) stage.style.setProperty("--seek", String(Math.min(1, y / travel)));
       boxes.forEach((box, i) => {
-        if (box.bottom < 0 || box.top > viewport) return;
-        chapters[i].style.setProperty("--seek", String((viewport - box.top) / (viewport + box.height)));
+        const progress = (viewport - box.top) / (viewport + box.height);
+        chapters[i].style.setProperty("--seek", String(Math.max(0, Math.min(1, progress))));
       });
     });
     return () => {

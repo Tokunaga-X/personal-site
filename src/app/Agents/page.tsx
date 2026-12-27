@@ -31,12 +31,7 @@ export default function Agents() {
       <div className="agents-intro">
         <div className="agents-stage">
           <SignalLines />
-          <h2 id="agents-title">
-            {t("agents")}
-            <svg viewBox="-24 -24 48 48" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="7">
-              <path d="M0-23V23M-23 0H23M-16-16L16 16M-16 16L16-16" />
-            </svg>
-          </h2>
+          <h2 id="agents-title">{t("agents")}</h2>
           <SignalLines />
         </div>
       </div>

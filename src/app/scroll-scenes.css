@@ -144,8 +144,9 @@
 }
 
 /* Each chapter occupies exactly one strip, including its scroll animation. */
+.agents-intro { height: 100px; }
+.manifesto, .poster-reel { height: 200px; }
 .manifesto, .agents-intro, .poster-reel {
-  height: 200px;
   view-timeline-name: --chapter;
   view-timeline-inset: 0;
 }
@@ -236,17 +237,8 @@
 #agents-title {
   position: relative;
   margin: .1em 0 0;
-  font: 400 min(18vw, 116px)/1 var(--serif);
+  font: 400 min(18vw, 62px)/1 var(--serif);
   letter-spacing: -.065em;
-}
-
-#agents-title svg {
-  position: absolute;
-  top: -.04em;
-  right: -.36em;
-  width: .32em;
-  color: var(--accent);
-  transform: rotate(12deg);
 }
 
 @property --signal-flow {
@@ -374,12 +366,11 @@
   .manifesto-line { animation-name: assemble-line; }
   .manifesto-head::before { animation-name: sweep-slash; }
   #agents-title { animation-name: agents-word; }
-  #agents-title svg { animation-name: agents-spark; }
   .reel-title span { animation-name: reel-left; }
   .reel-title em { animation-name: reel-right; }
   .reel-covers img { animation-name: film-pass; }
 
-  .manifesto-line, .manifesto-head::before, #agents-title, #agents-title svg,
+  .manifesto-line, .manifesto-head::before, #agents-title,
   .reel-title > *, .reel-covers img {
     animation-timing-function: linear;
     animation-fill-mode: both;
@@ -389,7 +380,7 @@
   }
 
   @supports (animation-timeline: view()) {
-    .manifesto-line, .manifesto-head::before, #agents-title, #agents-title svg,
+    .manifesto-line, .manifesto-head::before, #agents-title,
     .reel-title > *, .reel-covers img {
       animation-duration: auto;
       animation-delay: 0s;
@@ -415,10 +406,6 @@
   42%, 60% { transform: none; }
   100% { transform: translateY(-12%) scale(.9); }
 }
-@keyframes agents-spark {
-  from { transform: rotate(-90deg); }
-  to { transform: rotate(114deg); }
-}
 @keyframes send-signal {
   from { --signal-flow: 0; }
   to { --signal-flow: -100; }
@@ -432,7 +419,7 @@
 .hero-track[data-scroll-complete] :is(.hero-media, .hero-parallax, .hero-clock),
 .manifesto[data-scroll-complete] .manifesto-head::before,
 .manifesto[data-scroll-complete] .manifesto-line,
-.agents-intro[data-scroll-complete] :is(#agents-title, #agents-title svg),
+.agents-intro[data-scroll-complete] #agents-title,
 .poster-reel[data-scroll-complete] :is(.reel-title > *, .reel-covers img),
 .bio-portrait[data-scroll-complete], .room-studio[data-scroll-complete],
 .stack-list > li[data-scroll-complete], .rank-card > .rank-list > li[data-scroll-complete] {
